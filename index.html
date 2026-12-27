@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Plab-port M.5 Core (อ32102)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Prompt', sans-serif; background: #f0fdfa; }
+    .header-grad { background: linear-gradient(135deg, #134e4a 0%, #0d9488 60%, #2dd4bf 100%); }
+    .unit-tab.active { background: #0d9488; color: #ffffff; border-color: #0f766e; box-shadow: 0 4px 12px rgba(13,148,136,0.25); }
+    .unit-tab.active .unit-status-pill { background: rgba(255,255,255,0.22); color: #ffffff; border-color: rgba(255,255,255,0.35); }
+    .card { background: #ffffff; border-radius: 1.5rem; box-shadow: 0 8px 24px rgba(15, 118, 110, 0.07); }
+    .sub-tab.active { background: #ccfbf1; color: #0f766e; border-bottom: 3px solid #0d9488; }
+    .opt-card:has(input:checked) { background: #ccfbf1; border-color: #0d9488; color: #134e4a; font-weight: 500; }
+    .vocab-card { transition: transform 0.2s, box-shadow 0.2s, background 0.2s, border-color 0.2s; }
+    .vocab-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(13,148,136,0.12); }
+    .listen-btn:active { transform: scale(0.95); }
+    .pulse-mic { animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5); } 50% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); } }
+    #sub-content-quiz { user-select: none; -webkit-user-select: none; -moz-user-select: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-16 text-slate-800">
+
+  <!-- VIEW 1: LOGIN -->
+  <section id="view-login" class="min-h-screen flex items-center justify-center p-4 header-grad">
+    <div class="w-full max-w-md bg-white rounded-[2rem] shadow-2xl p-7 sm:p-8 space-y-6 text-center">
+      <div class="space-y-2">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-teal-100 text-3xl shadow-inner mx-auto">✈️</div>
+        <div class="text-[11px] font-semibold uppercase tracking-widest text-teal-600">Plab-port International Terminal</div>
+        <h1 class="text-2xl font-bold text-slate-800">M.5 Core English (อ32102)</h1>
+        <p class="text-xs text-slate-500">กรุณาสแกนรหัสนักเรียนเพื่อเข้าสู่ระบบและดูความคืบหน้าการเรียน</p>
+      </div>
+      <div class="space-y-3 text-left">
+        <label class="block text-xs font-semibold text-slate-600 ml-1">รหัสประจำตัวนักเรียน</label>
+        <input id="sid-input" type="text" placeholder="กรอกรหัสนักเรียน ม.5" value="" onkeydown="if(event.key==='Enter') loginStudent()" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 text-base font-medium text-center tracking-wider">
+        <button id="login-btn" onclick="loginStudent()" class="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-lg shadow-teal-200 transition">🛂 สแกน Passport & เข้าสู่ระบบ</button>
+        <div id="login-error" class="hidden text-xs text-rose-600 text-center font-medium pt-1"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: MODULE HUB -->
+  <section id="view-modules" class="hidden min-h-screen">
+    <header class="header-grad text-white px-4 py-7 rounded-b-[2.2rem] shadow-lg mb-6">
+      <div class="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="text-[11px] uppercase tracking-widest text-teal-100 mb-0.5">✈️ Plab-port International Terminal • M.5 Core (อ32102)</div>
+          <h1 class="text-2xl sm:text-3xl font-bold">เลือก Gate / Module ที่ต้องการเรียน</h1>
+        </div>
+        <button onclick="logoutStudent()" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold transition">ออกจากระบบ</button>
+      </div>
+    </header>
+    <main class="max-w-4xl mx-auto px-4 space-y-6">
+      <div class="card p-5 border border-teal-100 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-teal-100 text-2xl flex items-center justify-center">👤</div>
+            <div>
+              <div class="text-xs text-slate-500 font-medium">ผู้โดยสาร / นักเรียน</div>
+              <div id="hub-student-info" class="text-base sm:text-lg font-bold text-slate-800">-</div>
+            </div>
+          </div>
+          <div id="hub-overall-badge" class="self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-xs font-bold text-teal-800">ความคืบหน้าโดยรวม 0 / 30 บท (0%)</div>
+        </div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
+          <div id="hub-overall-bar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div onclick="openModule('3')" class="card cursor-pointer p-5 border-2 border-teal-200 hover:border-teal-500 hover:shadow-xl transition space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800">เปิดให้เรียนแล้ว (ม.5/1–5/2)</span>
+              <h2 class="text-xl font-bold text-slate-800 mt-2">Module 3: Moments in the Past</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Unit 3.1 – 3.10 (10 บทเรียนย่อยครบทุกทักษะ)</p>
+            </div>
+            <div class="text-3xl">🕰️</div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-600">สถานะ Module 3</span>
+              <span id="mod3-progress-text" class="text-emerald-700">0/10 บท (0%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="mod3-progress-bar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="text-right text-xs font-bold text-teal-600">คลิกเข้าเรียน →</div>
+        </div>
+        <div onclick="openModule('4')" class="card cursor-pointer p-5 border-2 border-amber-200 hover:border-amber-500 hover:shadow-xl transition space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">เปิดให้เรียนแล้ว (ม.5/1–5/2)</span>
+              <h2 class="text-xl font-bold text-slate-800 mt-2">Module 4: Disasters & Mysteries</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Unit 4.1 – 4.10 (10 บทเรียนย่อยครบทุกทักษะ)</p>
+            </div>
+            <div class="text-3xl">🌪️</div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-600">สถานะ Module 4</span>
+              <span id="mod4-progress-text" class="text-emerald-700">0/10 บท (0%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="mod4-progress-bar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="text-right text-xs font-bold text-amber-600">คลิกเข้าเรียน →</div>
+        </div>
+        <div onclick="openModule('extra')" class="card cursor-pointer p-5 border-2 border-purple-200 hover:border-purple-500 hover:shadow-xl transition space-y-4 sm:col-span-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800">เปิดให้เรียนแล้ว (ม.5/1–5/2)</span>
+              <h2 class="text-xl font-bold text-slate-800 mt-2">Culture Corner, Curricular Cut & Extended Reading</h2>
+              <p class="text-xs text-slate-500 mt-0.5">CC1–CC4, Curricular 1–4 และ Extended Reading 1–2 (10 บทเรียนเสริมทักษะอ่านและวัฒนธรรม)</p>
+            </div>
+            <div class="text-3xl">📚</div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-600">สถานะ Extra Modules</span>
+              <span id="modextra-progress-text" class="text-emerald-700">0/10 บท (0%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="modextra-progress-bar" class="h-full bg-purple-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="text-right text-xs font-bold text-purple-600">คลิกเข้าเรียน →</div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- VIEW 3: LESSON WORKSPACE -->
+  <section id="view-lesson" class="hidden">
+    <header class="header-grad text-white px-4 py-5 rounded-b-[2.2rem] shadow-lg mb-5">
+      <div class="max-w-4xl mx-auto space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <button onclick="showView('modules')" class="self-start inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold border border-white/20 transition">← กลับไปเลือก Module</button>
+          <div id="lesson-student-badge" class="bg-white/15 backdrop-blur-sm px-4 py-1.5 rounded-full text-xs font-semibold border border-white/20">-</div>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-teal-100">Plab-port International Terminal • M.5 Core (อ32102)</div>
+            <h1 id="lesson-module-title" class="text-2xl sm:text-3xl font-bold">Module 3: Moments in the Past</h1>
+          </div>
+          <div class="w-full sm:w-64 space-y-1">
+            <div class="flex justify-between text-[11px] font-semibold text-teal-100">
+              <span>สถานะโดยรวม</span>
+              <span id="top-overall-text">0/30 บท (0%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
+              <div id="top-overall-bar" class="h-full bg-emerald-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="max-w-4xl mx-auto px-4 space-y-5">
+      <div id="unit-tabs-container" class="flex flex-wrap gap-2"></div>
+      <div class="card overflow-hidden border border-teal-100">
+        <div class="relative h-44 sm:h-52 w-full overflow-hidden bg-teal-900">
+          <img id="banner-img" src="" alt="Lesson Banner" class="w-full h-full object-cover opacity-85">
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent flex flex-col justify-end p-5 text-white">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span id="banner-badge" class="text-[11px] font-semibold uppercase tracking-widest text-teal-200"></span>
+              <span id="banner-unit-status" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/20 text-white border border-white/30"></span>
+            </div>
+            <h2 id="banner-title" class="text-2xl font-bold leading-tight"></h2>
+            <p id="banner-desc" class="text-xs sm:text-sm text-teal-100 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="px-5 py-3 bg-teal-50/80 border-b border-teal-100 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+            <span class="text-teal-900" id="unit-sub-progress-label">ความคืบหน้า Unit นี้: 0%</span>
+            <div class="flex flex-wrap gap-1.5 text-[10px]">
+              <span id="dot-vocab" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-400">📚 อ่าน</span>
+              <span id="dot-listen" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-400">🎧 ฟัง</span>
+              <span id="dot-speak" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-400">🎤 พูด</span>
+              <span id="dot-quiz" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-400">📝 ควิซ</span>
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-teal-100">
+            <div id="unit-sub-progress-bar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-4 border-b border-slate-100 bg-slate-50/70">
+          <button onclick="switchSubTab('vocab')" id="sub-vocab" class="sub-tab py-3 text-[11px] sm:text-sm font-semibold text-slate-600 transition">📚 คำศัพท์ & อ่าน</button>
+          <button onclick="switchSubTab('listen')" id="sub-listen" class="sub-tab py-3 text-[11px] sm:text-sm font-semibold text-slate-600 transition">🎧 ฟังกดคำ</button>
+          <button onclick="switchSubTab('speak')" id="sub-speak" class="sub-tab py-3 text-[11px] sm:text-sm font-semibold text-slate-600 transition">🎤 ฝึกพูด</button>
+          <button onclick="switchSubTab('quiz')" id="sub-quiz" class="sub-tab py-3 text-[11px] sm:text-sm font-semibold text-slate-600 transition">📝 แบบทดสอบ</button>
+        </div>
+        <div id="sub-content-vocab" class="p-5 sm:p-6 space-y-5"></div>
+        <div id="sub-content-listen" class="hidden p-5 sm:p-6 space-y-5"></div>
+        <div id="sub-content-speak" class="hidden p-5 sm:p-6 space-y-5"></div>
+        <div id="sub-content-quiz" class="hidden p-5 sm:p-6 space-y-4"></div>
+      </div>
+      <div id="result-box" class="hidden card p-6 border-2 border-emerald-200 bg-emerald-50 text-center space-y-3">
+        <div class="text-3xl">🎉</div>
+        <div class="text-xl font-bold text-emerald-800" id="score-text"></div>
+        <div id="cheat-status-text" class="text-xs font-semibold"></div>
+        <button onclick="submitProgress()" id="save-btn" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition">STAMP & บันทึกผลการเรียนลง Plab-port</button>
+        <div id="save-msg" class="text-xs text-emerald-700 font-medium"></div>
+      </div>
+    </main>
+  </section>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxLO9xJJjECKWmaDayonGiqMZxDPt3PmTdCk5Rc2QMO0nnSFy3F_02SbYFZJHGR87OJ/exec";
+    const URL_PARAMS = new URLSearchParams(window.location.search);
+    const INITIAL_UNIT = URL_PARAMS.get('unit') || "3.1";
+    const INITIAL_SID = URL_PARAMS.get('sid') || "";
+
+    const UNIT_META = [
+      { key: "3.1", icon: "🚢", label: "3.1 Difficult times", mod: "3" },
+      { key: "3.2", icon: "🚂", label: "3.2 Transport", mod: "3" },
+      { key: "3.3", icon: "🏙️", label: "3.3 Towns", mod: "3" },
+      { key: "3.4", icon: "🔌", label: "3.4 Inventions", mod: "3" },
+      { key: "3.5", icon: "🪃", label: "3.5 Long ago", mod: "3" },
+      { key: "3.6", icon: "👗", label: "3.6 Changing fashion", mod: "3" },
+      { key: "3.7", icon: "🏆", label: "3.7 Sports", mod: "3" },
+      { key: "3.8", icon: "⛺", label: "3.8 Holiday time", mod: "3" },
+      { key: "3.9", icon: "🪖", label: "3.9 War memories", mod: "3" },
+      { key: "3.10", icon: "🏫", label: "3.10 School days", mod: "3" },
+      { key: "4.1", icon: "🌊", label: "4.1 Disasters", mod: "4" },
+      { key: "4.2", icon: "🔥", label: "4.2 Help!", mod: "4" },
+      { key: "4.3", icon: "🚔", label: "4.3 Breaking the law", mod: "4" },
+      { key: "4.4", icon: "🐾", label: "4.4 Encounters", mod: "4" },
+      { key: "4.5", icon: "🤕", label: "4.5 That hurt!", mod: "4" },
+      { key: "4.6", icon: "👻", label: "4.6 Spooky!", mod: "4" },
+      { key: "4.7", icon: "🔺", label: "4.7 Mystery zone", mod: "4" },
+      { key: "4.8", icon: "🏴‍☠️", label: "4.8 Story time", mod: "4" },
+      { key: "4.9", icon: "🗿", label: "4.9 Still a mystery", mod: "4" },
+      { key: "4.10", icon: "⛏️", label: "4.10 Rescue", mod: "4" },
+      { key: "CC1", icon: "🤝", label: "CC1: Social Manners", mod: "extra" },
+      { key: "CU1", icon: "🚦", label: "Cut1: Safety Signs", mod: "extra" },
+      { key: "CC2", icon: "🌳", label: "CC2: Amazon Rainforest", mod: "extra" },
+      { key: "CU2", icon: "☁️", label: "Cut2: On Cloud Nine", mod: "extra" },
+      { key: "CC3", icon: "🎡", label: "CC3: Blackpool", mod: "extra" },
+      { key: "CU3", icon: "🏔️", label: "Cut3: Inca People", mod: "extra" },
+      { key: "CC4", icon: "🕵️", label: "CC4: Spy Museum", mod: "extra" },
+      { key: "CU4", icon: "🏘️", label: "Cut4: Neighbourhood Watch", mod: "extra" },
+      { key: "EX1", icon: "🌫️", label: "Ext1: Haze Pollution", mod: "extra" },
+      { key: "EX2", icon: "📜", label: "Ext2: Ramayana", mod: "extra" }
+    ];
+
+    let currentUnit = "3.1", currentModule = "3", currentStudent = null, studentProgress = {}, lastScoreStr = "";
+    let speakStatus = {}, speakAttempts = {}, unitTabVisited = {}, unitAudioProgress = {}, listenBestScores = {};
+    let tabSwitchCount = 0, isQuizActive = false, listenPool = [], listenIndex = 0, listenScore = 0, listenAnswered = false, mediaRecorder = null, audioChunks = [];
+    let syncTimer = null;
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && isQuizActive) {
+        tabSwitchCount++;
+        const c = document.getElementById('cheat-counter-badge');
+        if (c) { c.innerText = `⚠️ ออกนอกจอ: ${tabSwitchCount} ครั้ง`; c.className = "text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-300"; }
+        alert(tabSwitchCount >= 3 ? `⚠️ คุณครูบันทึกพฤติกรรมแล้ว! คุณออกจากหน้าแบบทดสอบ ${tabSwitchCount} ครั้ง` : `⚠️ แจ้งเตือนครั้งที่ ${tabSwitchCount}: กรุณาอย่าออกจากหน้าแบบทดสอบนะคะ`);
+      }
+    });
+    document.addEventListener("contextmenu", e => { if (isQuizActive) e.preventDefault(); });
+    document.addEventListener("copy", e => { if (isQuizActive) e.preventDefault(); });
+
+    const lessons = {
+      "3.1": { id: "M5-U3.1", badge: "Unit 3.1 • Life in the past & Past simple vs Present simple", title: "Difficult times", desc: "เรียนรู้ชีวิตในอดีต บทอ่าน Coming to America และความต่างของ Past simple กับ Present simple", banner: "https://images.unsplash.com/photo-1505839673365-e3971f8d9184?auto=format&fit=crop&w=1200&q=80", bookPageNotice: "📖 อ่านบทความเต็มเรื่อง 'Coming to America' ได้ที่หนังสือเรียน หน้า 52–53", readingTitle: "Coming to America (สรุปย่อ)", readingEn: "Between 1820 and 1920, around five million people left Ireland for the United States. Bryan Moore's parents lived on a farm in Ireland and grew their own food, with no running water or electricity. When the potato famine destroyed what little they had, they sailed across the ocean to America for nearly two months. Now Bryan lives in a one-room flat in New York, works in construction building skyscrapers, and his wife makes shirts in a factory.", readingTh: "ระหว่างปี 1820 ถึง 1920 ผู้คนราว 5 ล้านคนอพยพจากไอร์แลนด์ไปสหรัฐอเมริกา พ่อแม่ของไบรอัน มัวร์ เคยอยู่ฟาร์มในไอร์แลนด์และปลูกอาหารกินเองโดยไม่มีน้ำประปาหรือไฟฟ้า เมื่อเกิดทุพภิกขภัยมันฝรั่ง พวกเขาจึงล่องเรือข้ามมหาสมุทรเกือบ 2 เดือนมาอเมริกา ปัจจุบันไบรอันอาศัยอยู่ในแฟลต 1 ห้องที่นิวยอร์ก ทำงานก่อสร้างตึกระฟ้า ส่วนภรรยาทำงานเย็บเสื้อในโรงงาน", vocab: [ { icon: "🌾", word: "live on a farm", th: "อาศัยอยู่ในฟาร์ม", ex: "His family lived on a farm in Ireland." }, { icon: "🏫", word: "attend school", th: "ไปโรงเรียน / เข้าเรียน", ex: "Children attend school every weekday." }, { icon: "💧", word: "running water", th: "น้ำประปา", ex: "They had no running water or electricity." }, { icon: "🏭", word: "work in a factory", th: "ทำงานในโรงงาน", ex: "His wife works in a factory making shirts." }, { icon: "🍲", word: "queue up for food", th: "ต่อแถวรอรับอาหาร", ex: "People queued up for free food at soup kitchens." }, { icon: "🧺", word: "do the laundry", th: "ซักผ้า", ex: "She does laundry for people to earn extra money." }, { icon: "🏗️", word: "construction", th: "งานก่อสร้าง", ex: "Bryan works in construction building skyscrapers." }, { icon: "🏙️", word: "skyscraper", th: "ตึกระฟ้า", ex: "He builds fantastic skyscrapers in New York." } ], tip: "<b>Grammar Tip (Past simple vs Present simple):</b> ใช้ <b>Past simple</b> กับเหตุการณ์ที่จบลงแล้วในอดีต | ใช้ <b>Present simple</b> กับกิจวัตรและความจริงในปัจจุบัน", speakTitle: "ฝึกออกเสียงประโยคจากบทเรียน (Life in the past)", speaking: [ { label: "Past Simple", text: "My parents came to the States from Ireland.", note: "เน้นเสียงที่ parents, came, Ireland" }, { label: "Past Simple", text: "They lived on a farm and grew their own food.", note: "ออกเสียง lived ลงท้าย /d/" }, { label: "Present Simple", text: "Now I live in a one-room flat in New York.", note: "เน้นคำว่า one-room flat" }, { label: "Present Simple", text: "I work in construction and build skyscrapers.", note: "ออกเสียง skyscrapers ชัดเจน" }, { label: "Question (↗)", text: "Did Bryan live on a farm as a child?", note: "ขึ้นเสียงสูงท้ายประโยค" }, { label: "Question (↘)", text: "When did they move to the USA?", note: "ลงเสียงต่ำท้ายประโยค" } ], questions: [ { q: "1. (หน้า 52) Between 1820 and 1920, around how many people left Ireland for the US?", opts: ["five thousand", "five million", "fifty million"], ans: 1 }, { q: "2. (หน้า 52) Where did Bryan's family live before they moved to the USA?", opts: ["in a flat in New York", "on a farm in Ireland", "in a factory"], ans: 1 }, { q: "3. (หน้า 52) What terrible event made life even more difficult in Ireland?", opts: ["a big flood", "the potato famine", "a skyscraper fire"], ans: 1 }, { q: "4. (หน้า 52) How did Bryan's parents travel to America?", opts: ["by plane", "by ship across the ocean", "by train"], ans: 1 }, { q: "5. (หน้า 52) What is Bryan's job in New York now?", opts: ["he works in construction building skyscrapers", "he is a farmer", "he works in a soup kitchen"], ans: 0 }, { q: "6. (หน้า 53) How does Bryan's wife earn extra money?", opts: ["growing vegetables", "doing laundry for people", "teaching school"], ans: 1 } ] },
+      "3.2": { id: "M5-U3.2", badge: "Unit 3.2 • Means of transport & Buying a train ticket", title: "Transport", desc: "คำศัพท์ยานพาหนะ บทอ่าน Travel Through Time การออกเสียง -ed และบทสนทนาซื้อตั๋วรถไฟ", banner: "https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1200&q=80", bookPageNotice: "📖 อ่านบทความเต็มเรื่อง 'Travel Through Time' ได้ที่หนังสือเรียน หน้า 54–55", readingTitle: "Travel Through Time (สรุปย่อ)", readingEn: "As early as 3000 BC, people travelled by chariot and horse. Around 3100 BC, ancient Egyptians built the first sailboats moved by wind and wooden oars. In the 1800s, the steam train moved by boiling water. Today, the metro runs on electricity below the ground. In the early 1900s, the Wright brothers designed the first aeroplane, making flying the best way to travel long distances.", readingTh: "ตั้งแต่ 3000 ปีก่อนคริสตกาล ผู้คนเดินทางด้วยรถม้าศึกและม้า ราว 3100 ปีก่อนคริสตกาล ชาวอียิปต์โบราณสร้างเรือใบลำแรกที่ใช้ลมและไม้พาย ในยุค 1800 รถไฟไอน้ำขับเคลื่อนด้วยการต้มน้ำ ปัจจุบันรถไฟฟ้าใต้ดินใช้ไฟฟ้า และต้นยุค 1900 พี่น้องไรต์ออกแบบเครื่องบินลำแรก", vocab: [ { icon: "🐎", word: "chariot", th: "รถม้าศึกโบราณ", ex: "As early as 3000 BC, people travelled by chariot." }, { icon: "⛵", word: "sailboat", th: "เรือใบ", ex: "Ancient Egyptians built the first sailboats." }, { icon: "🚂", word: "steam train", th: "รถไฟไอน้ำ", ex: "A steam engine moved the train by boiling water." }, { icon: "🚇", word: "metro", th: "รถไฟฟ้าใต้ดิน", ex: "The metro runs on electricity below the ground." }, { icon: "🎈", word: "hot-air balloon", th: "บอลลูนลมร้อน", ex: "Humans first travelled through the air in hot-air balloons in 1783." }, { icon: "✈️", word: "aeroplane", th: "เครื่องบิน", ex: "Engineers designed basic aeroplanes in the early 1900s." } ], tip: "<b>Pronunciation Tip (-ed endings):</b> <b>/t/</b> หลัง p, k, f, s, sh, ch (<i>walked</i>) | <b>/d/</b> หลังเสียงก้อง (<i>travelled, moved</i>) | <b>/ɪd/</b> หลัง t, d (<i>wanted</i>)", speakTitle: "ฝึกออกเสียง -ed & บทสนทนาซื้อตั๋วรถไฟ", speaking: [ { label: "-ed /d/", text: "They travelled by steam train.", note: "ออกเสียง travelled ลงท้าย /d/" }, { label: "-ed /t/", text: "He walked to the station.", note: "ออกเสียง walked ลงท้าย /t/" }, { label: "Ticket Dialogue", text: "Single or return?", note: "ตั๋วเที่ยวเดียวหรือไป-กลับ" }, { label: "Ticket Dialogue", text: "I'd like a return ticket to London, please.", note: "น้ำเสียงสุภาพ" } ], questions: [ { q: "1. (หน้า 54) Who built the first sailboats around 3100 BC?", opts: ["the Americans", "ancient Egyptians", "the British"], ans: 1 }, { q: "2. (หน้า 54) In the 1800s, what moved the steam train?", opts: ["electricity", "steam engine by boiling water", "wind"], ans: 1 }, { q: "3. (หน้า 54) Where does the metro run today?", opts: ["below the ground on electricity", "on rivers", "using steam"], ans: 0 }, { q: "4. (หน้า 55) Who designed the first aeroplane in 1903?", opts: ["Wilbur and Orville Wright", "Bryan Moore", "London engineers"], ans: 0 }, { q: "5. (Pronunciation) Which verb has the /t/ ending sound?", opts: ["travelled", "walked", "changed"], ans: 1 } ] },
+      "3.3": { id: "M5-U3.3", badge: "Unit 3.3 • Busy towns & Used to / Past simple", title: "Towns", desc: "คำศัพท์บรรยายเมือง บทอ่าน The City of Angels (LA) และการใช้ used to / Past simple", banner: "https://images.unsplash.com/photo-1534190760961-74e8c1c53da7?auto=format&fit=crop&w=1200&q=80", bookPageNotice: "📖 อ่านบทความเต็มเรื่อง 'The City of Angels' ได้ที่หนังสือเรียน หน้า 56–57", readingTitle: "The City of Angels: Los Angeles (สรุปย่อ)", readingEn: "The area around Los Angeles was first home to Native American Indians. On 4th September 1781, 44 settlers created a town there. They lived in small wooden houses with thatched roofs, had no running water, and used to get around by horse. Today, about ten million people live in LA. It has hundreds of skyscrapers, convenient public transport, Disneyland, Hollywood, and exciting nightlife.", readingTh: "พื้นที่รอบลอสแอนเจลิสเคยเป็นที่อยู่ของชาวอินเดียนแดงพื้นเมือง เมื่อ 4 ก.ย. 1781 ผู้ตั้งถิ่นฐาน 44 คนสร้างเมืองขึ้น อาศัยในบ้านไม้หลังคามุงจาก และเดินทางด้วยม้า ปัจจุบันมีประชากรราว 10 ล้านคน มีตึกระฟ้า ขนส่งสะดวก ดิสนีย์แลนด์ และฮอลลีวูด", vocab: [ { icon: "🏙️", word: "tall buildings & skyscrapers", th: "ตึกสูงและตึกระฟ้า", ex: "LA has hundreds of skyscrapers." }, { icon: "🚗", word: "traffic jams", th: "การจราจรติดขัด", ex: "The streets are crowded so there are traffic jams." }, { icon: "🌫️", word: "smog", th: "หมอกควันพิษ", ex: "There is smog from exhaust fumes." }, { icon: "🚌", word: "convenient public transport", th: "ขนส่งสาธารณะที่สะดวก", ex: "It is easy to move around with public transport." }, { icon: "🌃", word: "exciting nightlife", th: "ชีวิตกลางคืนที่คึกคัก", ex: "Nightlife in Los Angeles is fantastic." }, { icon: "🌐", word: "cosmopolitan", th: "หลากหลายเชื้อชาติ", ex: "LA is a cosmopolitan city." } ], tip: "<b>Grammar Tip (Used to / Past simple):</b> ใช้ <b>used to + V.1</b> กับนิสัยในอดีต | ใช้ <b>Past simple</b> กับเหตุการณ์ครั้งเดียวที่ระบุเวลาชัดเจน", speakTitle: "ฝึกออกเสียง used to & บรรยายเมือง", speaking: [ { label: "Used to", text: "He used to get around by bike.", note: "used to ออกเสียง /ˈjuːst tə/" }, { label: "Used to (-)", text: "She didn't use to eat fish.", note: "รูปปฏิเสธใช้ didn't use to" }, { label: "City Life", text: "Los Angeles is a cosmopolitan city.", note: "เน้นเสียง cosmoPOlitan" }, { label: "Key Sentence", text: "There is convenient public transport.", note: "เน้นเสียงที่ convenient" } ], questions: [ { q: "1. (หน้า 56) Who first lived in the area around Los Angeles?", opts: ["Spanish kings", "Native American Indians", "British sailors"], ans: 1 }, { q: "2. (หน้า 56) How many settlers created a town there in 1781?", opts: ["44 settlers", "100 settlers", "10 million settlers"], ans: 0 }, { q: "3. (หน้า 56) How did the first settlers use to get around?", opts: ["by metro", "by horse", "by aeroplane"], ans: 1 }, { q: "4. (หน้า 56) About how many people live in Los Angeles today?", opts: ["one million", "ten million", "forty-four million"], ans: 1 }, { q: "5. (Grammar) Which sentence is CORRECT?", opts: ["They used to arrive in 1781.", "They arrived in America in the 18th century.", "She didn't used to eat fish."], ans: 1 } ] },
+      "3.4": { id: "M5-U3.4", badge: "Unit 3.4 • Electrical devices & Too / Enough", title: "Inventions", desc: "คำศัพท์เครื่องใช้ไฟฟ้า บทสนทนา What Did We Use to Do Without...? และการใช้ too / enough", banner: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1200&q=80", bookPageNotice: "📖 อ่านบทสนทนาเต็มเรื่อง 'What Did We Use to Do Without...?' ได้ที่หนังสือเรียน หน้า 58–59", readingTitle: "What Did We Use to Do Without...? (สรุปย่อ)", readingEn: "Ann's vacuum cleaner isn't working, so Mrs Harris tells her to use a broom and sweep up the mess. Mrs Harris recalls that when she was young, they used to bake bread in a wood-fired oven, buy ice to keep things cool, and didn't have enough money to afford a TV until she was fifteen. Dishwashers were too expensive to afford, so they did the washing-up by hand.", readingTh: "เครื่องดูดฝุ่นของแอนเสีย คุณนายแฮร์ริสจึงบอกให้ใช้ไม้กวาดแทน และเล่าถึงสมัยก่อนที่อบขนมปังด้วยเตาฟืน ซื้อน้ำแข็งแช่ของ ไม่มีเงินพอซื้อทีวีจนอายุ 15 และล้างจานด้วยมือ", vocab: [ { icon: "🧹", word: "vacuum cleaner", th: "เครื่องดูดฝุ่น", ex: "We use a vacuum cleaner to hoover up dust." }, { icon: "📺", word: "TV", th: "โทรทัศน์", ex: "We use a TV to watch films." }, { icon: "🍽️", word: "dishwasher", th: "เครื่องล้างจาน", ex: "We use a dishwasher to wash dishes." }, { icon: "🧊", word: "fridge", th: "ตู้เย็น", ex: "We use a fridge to keep food cold." }, { icon: "🍳", word: "cooker", th: "เตาทำอาหาร", ex: "We use a cooker to cook food." }, { icon: "👕", word: "iron", th: "เตารีด", ex: "We use an iron to iron clothes." } ], tip: "<b>Grammar Tip (Too / Enough):</b> <b>too + adj</b> = มากเกินไป (เชิงลบ) | <b>adj + enough / enough + noun</b> = เพียงพอ (เชิงบวก)", speakTitle: "ฝึกออกเสียงคำศัพท์เครื่องใช้ไฟฟ้า & too/enough", speaking: [ { label: "Appliance", text: "We use a cooker to cook food.", note: "เน้นคำว่า cooker และ cook" }, { label: "Too", text: "The cooker is too expensive to buy.", note: "เน้นเสียงที่ too expensive" }, { label: "Enough", text: "This mixer is easy enough to use.", note: "enough อยู่หลังคำคุณศัพท์" }, { label: "Enough + Noun", text: "We have enough money to buy this iron.", note: "enough อยู่หน้าคำนาม" } ], questions: [ { q: "1. (หน้า 58) What is Ann's problem at the beginning of the dialogue?", opts: ["the fridge is broken", "the vacuum cleaner isn't working", "she lost the broom"], ans: 1 }, { q: "2. (หน้า 58) How did Mrs Harris's family keep things cool before a fridge?", opts: ["used a fan", "bought ice", "put them outside"], ans: 1 }, { q: "3. (หน้า 58) How old was Mrs Harris when her family got a TV?", opts: ["five", "fifteen", "thirty"], ans: 1 }, { q: "4. (หน้า 58) Why didn't they have a dishwasher?", opts: ["they didn't like dishes", "they were too expensive to afford", "no electricity"], ans: 1 }, { q: "5. (Grammar) Choose the correct sentence.", opts: ["This microwave is enough complicated.", "I don't have enough time to clean the fridge.", "It was big too to fit."], ans: 1 } ] },
+      "3.5": { id: "M5-U3.5", badge: "Unit 3.5 • Australian Aborigines & Quantifiers", title: "Long ago", desc: "วิถีชีวิตชาวอะบอริจินในออสเตรเลีย และคำบอกปริมาณ (Quantifiers)", banner: "https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?auto=format&fit=crop&w=1200&q=80", bookPageNotice: "📖 อ่านบทความเต็มเรื่อง 'AUSTRALIAN ABORIGINES' ได้ที่หนังสือเรียน หน้า 60–61", readingTitle: "Australian Aborigines (สรุปย่อ)", readingEn: "Dating back more than 40,000 years ago, the Australian Aborigines were nomadic people who hunted and gathered food. They highly respected nature, especially Uluru, a large red sandstone rock formation. They built simple small houses from branches and leaves because they moved around a lot. They ate kangaroos, wallabies, fish, berries, and plants, played wooden instruments like the didgeridoo, and wore thick capes made of animal skins in cold weather.", readingTh: "ชาวอะบอริจินในออสเตรเลียมีประวัติยาวนานกว่า 40,000 ปี เป็นชนเผ่าเร่ร่อนที่ล่าสัตว์และเก็บหาของป่า พวกเขาเคารพธรรมชาติโดยเฉพาะโขดหินอุลูรู สร้างบ้านเล็กๆ จากกิ่งไม้และใบไม้เพราะย้ายที่อยู่บ่อย เล่นเครื่องดนตรีไม้ที่เรียกว่าดิดเจอริดู และสวมผ้าคลุมหนังสัตว์ในหน้าหนาว", vocab: [ { icon: "🏕️", word: "nomadic people", th: "ชนเผ่าเร่ร่อน", ex: "Australian Aborigines were nomadic people." }, { icon: "🪨", word: "sandstone rock", th: "หินทราย", ex: "Uluru is a large, red, sandstone rock formation." }, { icon: "🌿", word: "branches and leaves", th: "กิ่งไม้และใบไม้", ex: "They built simple houses from branches and leaves." }, { icon: "🦘", word: "kangaroo", th: "จิงโจ้", ex: "They used to eat kangaroos and wallabies." }, { icon: "🎵", word: "didgeridoo", th: "ดิดเจอริดู (เครื่องเป่าไม้)", ex: "The didgeridoo is a wooden instrument played by Aborigines." }, { icon: "🧥", word: "animal skins", th: "หนังสัตว์", ex: "In cold weather they wore thick capes made of animal skins." } ], tip: "<b>Grammar Tip (Quantifiers):</b> นามนับได้ใช้ <b>many, a few, few</b> | นามนับไม่ได้ใช้ <b>much, a little, little</b> | ใช้ได้ทั้งคู่: <b>a lot of, lots of, some, any</b>", speakTitle: "ฝึกออกเสียงคำศัพท์และประโยคจากบทเรียน", speaking: [ { label: "Fact", text: "Australian Aborigines were nomadic people.", note: "เน้นเสียง noMAdic" }, { label: "Fact", text: "They respected nature and protected Uluru.", note: "ออกเสียง respected ชัดเจน" }, { label: "Fact", text: "They played wooden instruments like the didgeridoo.", note: "ฝึกออกเสียง didgeridoo" }, { label: "Fact", text: "They wore thick capes made of animal skins.", note: "เน้นเสียง thick capes" } ], questions: [ { q: "1. (หน้า 61) Why is Uluru a special place for the Australian Aborigines?", opts: ["it is old", "it is a protected sacred place in nature", "it is made of white stone"], ans: 1 }, { q: "2. (หน้า 61) Why did they build simple small houses?", opts: ["they didn't have tools", "the weather was bad", "they didn't stay in them for long"], ans: 2 }, { q: "3. (หน้า 61) What did they used to eat?", opts: ["meat only", "vegetables only", "meat and vegetables"], ans: 2 }, { q: "4. (หน้า 61) What is a 'didgeridoo'?", opts: ["a wooden instrument played by Aborigines", "a type of rock", "a thick cape"], ans: 0 }, { q: "5. (หน้า 61) What did they use to make their winter clothes?", opts: ["hair", "animal skins", "leaves"], ans: 1 } ] },
+      "3.6": { id: "M5-U3.6", badge: "Unit 3.6 • Clothes & Complimenting", title: "Changing fashion", desc: "แฟชั่นยุค 1960s–1980s บทอ่าน Music & Fashion และการกล่าวชื่นชมการแต่งกาย", banner: "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1200&q=80", bookPageNotice: "📖 อ่านบทความเต็มเรื่อง 'Music & Fashion' ได้ที่หนังสือเรียน หน้า 62–63", readingTitle: "Music & Fashion (สรุปย่อ)", readingEn: "Music changed fashion in the '60s, '70s, and '80s. In the 1960s, hippies wore bell-bottom trousers, bright colours, and headbands. In the 1970s, ABBA inspired colourful outfits, miniskirts, boots, platform shoes, and three-piece suits. In the 1980s, musicians like David Bowie inspired frilly shirts, velvet jackets, leggings, leg warmers, and ripped jeans.", readingTh: "ดนตรีเปลี่ยนแฟชั่นในยุค 60, 70 และ 80: ยุค 60 ฮิปปี้ใส่กางเกงขาม้า สีสันสดใส และผ้าคาดผม | ยุค 70 วง ABBA สร้างกระแสชุดสีสดใส กระโปรงมินิสเกิร์ต รองเท้าแพลตฟอร์ม และสูท 3 ชิ้น | ยุค 80 มีเสื้อระบาย แจ็กเก็ตกำมะหยี่ เลกกิ้ง ถุงเท้าคลุมน่อง และกางเกงยีนส์ขาด", vocab: [ { icon: "👖", word: "bell-bottom trousers", th: "กางเกงขาม้า", ex: "Hippies wore bell-bottom trousers in the 1960s." }, { icon: "👠", word: "platform shoes", th: "รองเท้าส้นตึก", ex: "Platform shoes became very popular in the 1970s." }, { icon: "👗", word: "miniskirt", th: "กระโปรงสั้น", ex: "Girls wore miniskirts and boots in the '70s." }, { icon: "🧦", word: "leg warmers", th: "ถุงเท้าคลุมน่อง", ex: "Women wore leggings and leg warmers in the '80s." }, { icon: "🧥", word: "velvet jacket", th: "แจ็กเก็ตกำมะหยี่", ex: "He wore a velvet jacket with gold buttons." }, { icon: "🩳", word: "ripped jeans", th: "กางเกงยีนส์ขาด", ex: "Ripped jeans were popular in the 1980s." } ], tip: "<b>Everyday English (Complimenting):</b> <i>What do you think of ...?</i> | ตอบชม: <i>It looks nice on you. / It really suits you. / You look good.</i>", speakTitle: "ฝึกออกเสียงประโยคชมการแต่งกาย", speaking: [ { label: "Asking", text: "What do you think of this shirt?", note: "ลงเสียงต่ำท้ายประโยค" }, { label: "Compliment", text: "You look good. It matches your trousers.", note: "น้ำเสียงเป็นมิตร" }, { label: "Compliment", text: "It fits you perfectly. It's just the right size.", note: "เน้นคำว่า perfectly" }, { label: "Compliment", text: "It really suits you. It looks great on you.", note: "เน้นคำว่า suits you" } ], questions: [ { q: "1. (หน้า 62) Who inspired colourful outfits and platform shoes in the 1970s?", opts: ["The Beatles", "ABBA", "Duran Duran"], ans: 1 }, { q: "2. (หน้า 62) When were headbands and bell-bottom trousers popular?", opts: ["the 1960s", "the 1980s", "the 1950s"], ans: 0 }, { q: "3. (หน้า 62) What kind of jeans were fashionable in the 1980s?", opts: ["bell-bottom jeans", "ripped jeans", "tight white jeans"], ans: 1 }, { q: "4. (หน้า 63) 'It ___ you perfectly. It's just the right size.'", opts: ["matches", "fits", "goes"], ans: 1 }, { q: "5. (หน้า 63) 'They look nice on you. They ___ with your clothes.'", opts: ["go", "fit", "suit"], ans: 0 } ] },
+      "3.7": { id: "M5-U3.7", badge: "Unit 3.7 • Sports activities & -ed / -ing adjectives", title: "Sports", desc: "คำศัพท์กีฬา เกร็ดความรู้ Sports Trivia และคำคุณศัพท์ลงท้าย -ed กับ -ing", banner: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1200&q=80", bookPageNotice: "📖 ทำแบบทดสอบ 'SPORTS TRIVIA' ได้ที่หนังสือเรียน หน้า 64–65", readingTitle: "Sports Trivia (สรุปย่อ)", readingEn: "Many modern sports are hundreds or thousands of years old. The Mayans played an early type of hockey. Native American culture created lacrosse. In 1895, volleyball was created using old tennis nets and soccer balls. Hawaiians used long wooden boards for surfing, and Tsu Chu in ancient Japan was similar to football.", readingTh: "กีฬามากมายในปัจจุบันมีอายุหลายร้อยถึงหลายพันปี ชาวมายันเล่นฮอกกี้ยุคแรก ชนพื้นเมืองอเมริกันสร้างกีฬาลาครอส ปี 1895 มีการสร้างวอลเลย์บอล ชาวฮาวายใช้กระดานไม้เล่นเซิร์ฟ และกีฬา Tsu Chu ในญี่ปุ่นโบราณคล้ายกับฟุตบอล", vocab: [ { icon: "🥍", word: "lacrosse", th: "กีฬาลาครอส", ex: "America's native culture created lacrosse." }, { icon: "🏐", word: "volleyball", th: "วอลเลย์บอล", ex: "Volleyball was created in 1895." }, { icon: "🏄", word: "surfing", th: "กระดานโต้คลื่น", ex: "Hawaiians used long wooden boards for surfing." }, { icon: "🪂", word: "skydiving", th: "กระโดดร่มดิ่งพสุธา", ex: "Skydiving is an exciting individual sport." }, { icon: "🤼", word: "wrestling", th: "มวยปล้ำ", ex: "Wrestling is one of the oldest sports." }, { icon: "🚴", word: "cycling", th: "ปั่นจักรยาน", ex: "Cycling is a great form of exercise." } ], tip: "<b>Grammar Tip (-ed vs -ing adjectives):</b> ใช้ <b>-ing</b> บรรยายสิ่งที่ทำให้เกิดความรู้สึก (<i>Rugby is thrilling.</i>) | ใช้ <b>-ed</b> บรรยายความรู้สึกของคน (<i>We were thrilled.</i>)", speakTitle: "ฝึกออกเสียง -ed / -ing & แสดงความรู้สึก", speaking: [ { label: "-ing / -ed", text: "Skydiving is amazing, but I'm scared.", note: "แยก amazing กับ scared ให้ชัด" }, { label: "-ing / -ed", text: "That football match was exhausting.", note: "เน้นเสียง exHAUS-ting" }, { label: "Feeling", text: "I think wrestling is terrible.", note: "เน้นคำว่า terrible" }, { label: "Feeling", text: "The basketball game was so exciting!", note: "น้ำเสียงตื่นเต้น" } ], questions: [ { q: "1. (หน้า 64) Which ancient civilisation played an early type of hockey?", opts: ["the Incas", "the Mayans", "the Egyptians"], ans: 1 }, { q: "2. (หน้า 64) Which country's native culture created lacrosse?", opts: ["America", "Britain", "Germany"], ans: 0 }, { q: "3. (หน้า 64) Which sport was created in 1895 using old tennis nets?", opts: ["basketball", "netball", "volleyball"], ans: 2 }, { q: "4. (หน้า 64) Hawaiians used long wooden boards to catch waves in which sport?", opts: ["water skiing", "surfing", "skating"], ans: 1 }, { q: "5. (Grammar) 'Jane, you look a bit ___ (confuse).'", opts: ["confused", "confusing", "confuse"], ans: 0 } ] },
+      "3.8": { id: "M5-U3.8", badge: "Unit 3.8 • Holiday activities & Inviting", title: "Holiday time", desc: "กิจกรรมค่ายฤดูร้อน อีเมลของ Sam และการเชิญชวน-ตอบรับ-ปฏิเสธ", banner: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1200&q=80", bookPageNotice: "📖 อ่านจดหมายของ Sam ได้ที่หนังสือเรียน หน้า 66–67", readingTitle: "Sam's Summer Camp (สรุปย่อ)", readingEn: "Sam spent his summer holiday at summer camp, doing hiking, sailing, and swimming. Because he is sixteen now, they made him a group leader. He helped make sure younger kids did their chores and stayed safe while chopping firewood. Sam thinks camp is exciting and educational, and he came back feeling more mature, self-confident, and independent.", readingTh: "แซมไปเข้าค่ายฤดูร้อน มีกิจกรรมเดินป่า ล่องเรือใบ และว่ายน้ำ เพราะอายุ 16 ปีแล้วเขาจึงได้รับหน้าที่เป็นหัวหน้ากลุ่ม คอยดูแลน้องๆ ให้ช่วยกันทำงานบ้านและระวังตัวเวลาผ่าฟืน แซมรู้สึกว่าค่ายทำให้เขาโตขึ้น มั่นใจในตัวเอง และพึ่งพาตนเองได้มากขึ้น", vocab: [ { icon: "🪓", word: "chop firewood", th: "ผ่าฟืน", ex: "Some kids started chopping firewood." }, { icon: "⛺", word: "pitch a tent", th: "กางเต็นท์", ex: "They learnt how to pitch a tent." }, { icon: "🔥", word: "build fires", th: "ก่อกองไฟ", ex: "I know how to build a safe campfire." }, { icon: "🪢", word: "tie knots", th: "ผูกเงื่อนเชือก", ex: "He showed me how to tie knots." }, { icon: "🐎", word: "go horse riding", th: "ขี่ม้า", ex: "Morton's campsite offers horse riding." }, { icon: "🌌", word: "sleep under the stars", th: "นอนดูดาวกลางแจ้ง", ex: "You get the chance to sleep under the stars." } ], tip: "<b>Everyday English (Inviting):</b> <i>Would you like to come? / Do you want to join me in ...?</i> | ตอบรับ: <i>I'd love to. / That would be fun!</i> | ปฏิเสธ: <i>I'm afraid I can't.</i>", speakTitle: "ฝึกออกเสียงการเชิญชวนและตอบรับ", speaking: [ { label: "Inviting", text: "I'm going fishing. Would you like to come?", note: "ขึ้นเสียงสูงท้ายประโยค" }, { label: "Accepting", text: "That would be fun! Of course!", note: "น้ำเสียงกระตือรือร้น" }, { label: "Refusing", text: "I'm afraid I can't. I have to study.", note: "ปฏิเสธอย่างสุภาพ" }, { label: "Key Sentence", text: "I came back feeling more self-confident.", note: "เน้นเสียง self-CONfident" } ], questions: [ { q: "1. (หน้า 66) Why did the camp make Sam a group leader?", opts: ["he is sixteen now", "he was the fastest runner", "he brought a tent"], ans: 0 }, { q: "2. (หน้า 66) What did Sam get worried about?", opts: ["swimming", "kids starting to chop firewood", "letter writing"], ans: 1 }, { q: "3. (หน้า 66) How did Sam feel when he came back from camp?", opts: ["tired and bored", "more mature and self-confident", "angry"], ans: 1 }, { q: "4. (หน้า 67) Which sentence is an OPENING remark for an email?", opts: ["Hope to see you soon.", "Sorry I didn't write earlier, but...", "Write back soon."], ans: 1 } ] },
+      "3.9": { id: "M5-U3.9", badge: "Unit 3.9 • War & Present perfect", title: "War memories", desc: "เหตุการณ์วัน D-Day จดหมายของ Bill และ Present perfect (has/have been vs gone)", banner: "https://images.unsplash.com/photo-1508963493744-76fce693798f?auto=format&fit=crop&w=1200&q=80", bookPageNotice: "📖 อ่านจดหมายและข้อมูล D-Day ได้ที่หนังสือเรียน หน้า 68–69", readingTitle: "The day of days: D-Day (สรุปย่อ)", readingEn: "On 6th June 1944 (D-Day, Operation Overlord), almost 160,000 Allied soldiers landed on Normandy beaches in France. In his letter dated 21st June 1944, soldier Bill tells his mother he got a flesh wound in his thigh and is staying in a field hospital. He wrote that he will never forget the things he saw and the sounds he heard on the beach.", readingTh: "วันที่ 6 มิถุนายน 1944 (วัน D-Day หรือปฏิบัติการโอเวอร์ลอร์ด) ทหารฝ่ายสัมพันธมิตรเกือบ 160,000 นายยกพลขึ้นบกที่หาดนอร์มังดี ประเทศฝรั่งเศส ในจดหมายของบิลที่เขียนถึงแม่ เขาเล่าว่าได้รับบาดเจ็บที่ต้นขาและพักรักษาตัวอยู่ที่โรงพยาบาลสนาม และจะไม่มีวันลืมเหตุการณ์ที่พบเจอในวันนั้น", vocab: [ { icon: "🪖", word: "soldiers", th: "ทหาร", ex: "Almost 160,000 Allied soldiers landed in France." }, { icon: "⚔️", word: "battlefield", th: "สนามรบ", ex: "Going into battle is part of a soldier's job." }, { icon: "🏥", word: "field hospital", th: "โรงพยาบาลสนาม", ex: "Bill has to stay in the field hospital for a few days." }, { icon: "🩹", word: "flesh wound", th: "แผลตื้น/ไม่สาหัส", ex: "Bill was lucky to get away with just a flesh wound." }, { icon: "🕊️", word: "Allied victory", th: "ชัยชนะของฝ่ายสัมพันธมิตร", ex: "The war in Europe ended in May 1945." } ], tip: "<b>Grammar Tip (Present perfect):</b> <b>has/have + V.3</b> | <i>She has <b>gone</b> to Italy.</i> (ยังอยู่ที่นั่น) vs <i>She has <b>been</b> to Italy.</i> (ไปมาแล้วและกลับมาแล้ว)", speakTitle: "ฝึกออกเสียงประโยค Present perfect", speaking: [ { label: "Present Perfect", text: "Since joining the navy, I have travelled everywhere.", note: "เน้นเสียง travelled" }, { label: "Question (↗)", text: "Have you ever flown in a plane?", note: "ขึ้นเสียงสูงท้ายประโยค" }, { label: "Compare", text: "She has gone to Italy.", note: "ยังอยู่ที่อิตาลี" }, { label: "Compare", text: "She has been to Italy.", note: "กลับมาแล้ว" } ], questions: [ { q: "1. (หน้า 68) When did D-Day take place?", opts: ["6th June 1944", "21st June 1944", "May 1945"], ans: 0 }, { q: "2. (หน้า 68) Where did the Allied soldiers land on D-Day?", opts: ["England", "Normandy beaches, France", "Germany"], ans: 1 }, { q: "3. (หน้า 68) Where was Bill wounded?", opts: ["in his arm", "in his thigh (flesh wound)", "in his head"], ans: 1 }, { q: "4. (Grammar) 'She ___ in Rome since Monday.'", opts: ["was", "has been", "has gone"], ans: 1 } ] },
+      "3.10": { id: "M5-U3.10", badge: "Unit 3.10 • School & Present perfect vs Past simple", title: "School days", desc: "วิวัฒนาการการศึกษาในอดีตกับปัจจุบัน และ Present perfect vs Past simple", banner: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80", bookPageNotice: "📖 อ่านบทความเต็มเรื่อง 'Changing Education' ได้ที่หนังสือเรียน หน้า 70–71", readingTitle: "Changing Education (สรุปย่อ)", readingEn: "In the early 1900s in England, boys and girls studied separately in classes of up to 60 pupils, wrote on slates, and teachers used blackboards and canes for corporal punishment. Now, state schools are mixed with fewer than 30 pupils, classrooms have interactive whiteboards and computers, corporal punishment is abolished, and education is compulsory from ages 5 to 16.", readingTh: "ต้นยุค 1900 ในอังกฤษ เด็กชายและหญิงเรียนแยกกัน ห้องละถึง 60 คน เขียนบนกระดานชนวน และครูใช้ไม้เรียวลงโทษได้ ปัจจุบันเป็นโรงเรียนสหศึกษา ห้องละไม่ถึง 30 คน มีกระดานอัจฉริยะและคอมพิวเตอร์ ยกเลิกการลงโทษทางร่างกาย และกำหนดให้เรียนภาคบังคับตั้งแต่อายุ 5 ถึง 16 ปี", vocab: [ { icon: "📝", word: "write on slates", th: "เขียนบนกระดานชนวน", ex: "Young children wrote on slate instead of paper." }, { icon: "👩‍🏫", word: "interactive whiteboard", th: "กระดานอัจฉริยะ", ex: "Classrooms now have interactive whiteboards." }, { icon: "🏫", word: "mixed school", th: "โรงเรียนสหศึกษา", ex: "Most state schools are mixed." }, { icon: "💻", word: "research information", th: "ค้นคว้าข้อมูล", ex: "Pupils research information on computers." }, { icon: "⚖️", word: "abolish", th: "ยกเลิก", ex: "The Education Act of 1986 abolished corporal punishment." }, { icon: "📚", word: "compulsory", th: "ภาคบังคับ", ex: "Education is compulsory from ages 5 to 16." } ], tip: "<b>Grammar Tip:</b> ใช้ <b>Present perfect</b> เมื่อยังไม่จบหรือยังไม่ระบุเวลาชัดเจน (<i>I haven't done my homework yet.</i>) | ใช้ <b>Past simple</b> เมื่อจบลงแล้วในอดีต (<i>Did you meet Ann yesterday?</i>)", speakTitle: "ฝึกออกเสียงเปรียบเทียบโรงเรียนอดีตกับปัจจุบัน", speaking: [ { label: "Then", text: "Teachers used to write on blackboards.", note: "เน้นคำว่า blackboards" }, { label: "Now", text: "We work on an interactive whiteboard.", note: "เน้นคำว่า interactive" }, { label: "Grammar", text: "I have just finished my homework.", note: "ใช้ just กับ Present perfect" }, { label: "Grammar", text: "I saw her at the library yesterday.", note: "ใช้ saw กับ yesterday" } ], questions: [ { q: "1. (หน้า 70) In the early 1900s, how many pupils could be in one class?", opts: ["less than 30", "as many as 60", "about 15"], ans: 1 }, { q: "2. (หน้า 70) What did young children write on instead of paper?", opts: ["computers", "slates", "whiteboards"], ans: 1 }, { q: "3. (หน้า 70) In what year was corporal punishment abolished in England?", opts: ["1903", "1986", "1996"], ans: 1 }, { q: "4. (หน้า 70) Education is now compulsory for children aged ___.", opts: ["5 to 12", "5 to 16", "11 to 18"], ans: 1 } ] },
+      "4.1": {
+        id: "M5-U4.1",
+        badge: "Unit 4.1 • Natural disasters & Past continuous",
+        title: "Disasters",
+        desc: "คำศัพท์ภัยพิบัติธรรมชาติ บันทึกเหตุการณ์สึนามิของ Keith และ Past continuous",
+        banner: "https://images.unsplash.com/photo-1547683905-f686c993aae5?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านบันทึก 'Keith's diary' ได้ที่หนังสือเรียน หน้า 74–75",
+        readingTitle: "Keith's diary (สรุปย่อ)",
+        readingEn: "On 15th October, Keith and his friends were at the beach when he noticed the water pulling back. Realising a tsunami was coming, they ran to a cave at the top of a nearby hill. Huge waves crashed on the beach below. The next day, Tony's Restaurant was flooded and hotels had smashed windows. An earthquake at sea caused the tsunami, costing the lives of two people.",
+        readingTh: "วันที่ 15 ตุลาคม คีธกับเพื่อนอยู่ที่ชายหาดแล้วสังเกตเห็นน้ำทะเลลดลงอย่างรวดเร็ว เมื่อรู้ว่าเป็นสึนามิจึงรีบวิ่งไปหลบในถ้ำบนเนินเขา คลื่นยักษ์ซัดถล่มชายหาด วันต่อมาร้านอาหารโทนี่ถูกน้ำท่วมและกระจกโรงแรมแตก แผ่นดินไหวในทะเลเป็นสาเหตุของสึนามิครั้งนี้และทำให้มีผู้เสียชีวิต 2 คน",
+        vocab: [
+          { icon: "🌊", word: "tsunami", th: "คลื่นยักษ์สึนามิ", ex: "A huge wave was forming in the sea." },
+          { icon: "🌍", word: "earthquake", th: "แผ่นดินไหว", ex: "An earthquake happened out at sea." },
+          { icon: "🌧️", word: "flood", th: "น้ำท่วม", ex: "Tony's Restaurant was flooded." },
+          { icon: "🌪️", word: "tornado", th: "พายุทอร์นาโด", ex: "A tornado has very strong spinning winds." },
+          { icon: "🧊", word: "hailstorm", th: "พายุลูกเห็บ", ex: "A hailstorm drops balls of ice from the sky." },
+          { icon: "洞", word: "find shelter", th: "หาที่หลบภัย", ex: "We ran to a cave on a hill to find shelter." }
+        ],
+        tip: "<b>Grammar Tip (Past continuous):</b> <b>was/were + V.-ing</b> ใช้กับเหตุการณ์ที่กำลังดำเนินอยู่ในอดีต เช่น <i>I was washing the sand off my shoes.</i>",
+        speakTitle: "ฝึกออกเสียงคำศัพท์ภัยพิบัติ & Past continuous",
+        speaking: [
+          { label: "Past Continuous", text: "We were running towards a cave.", note: "เน้นเสียง running และ cave" },
+          { label: "Past Continuous", text: "My heart was beating fast.", note: "ออกเสียง beating ให้ชัด" },
+          { label: "Past Continuous", text: "The waves were crashing on the beach.", note: "เน้นคำว่า crashing" },
+          { label: "Negative", text: "They weren't playing volleyball.", note: "ออกเสียง weren't ชัดเจน" }
+        ],
+        questions: [
+          { q: "1. (หน้า 74) What did Keith notice in the water at the beach?", opts: ["the water was pulling back", "it started snowing", "boats were racing"], ans: 0 },
+          { q: "2. (หน้า 74) Where did Keith and his friends run to find shelter?", opts: ["a hotel", "a cave at the top of a hill", "Tony's Restaurant"], ans: 1 },
+          { q: "3. (หน้า 74) How many people died in the earthquake according to the news?", opts: ["two people", "ten people", "no one"], ans: 0 },
+          { q: "4. (Grammar) 'Bob and Sandra ___ (eat) sandwiches yesterday afternoon.'", opts: ["was eating", "were eating", "are eating"], ans: 1 }
+        ]
+      },
+      "4.2": {
+        id: "M5-U4.2",
+        badge: "Unit 4.2 • Describing an event & Past continuous questions",
+        title: "Help!",
+        desc: "ข่าวการช่วยชีวิตเด็กจากตึกไฟไหม้ และประโยคคำถาม Past continuous",
+        banner: "https://images.unsplash.com/photo-1517581177682-a085bb7ffb15?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านบทสัมภาษณ์เหตุการณ์ไฟไหม้ได้ที่หนังสือเรียน หน้า 76–77",
+        readingTitle: "Man & Dog Save Boy from Burning Building (สรุปย่อ)",
+        readingEn: "Miss Walters was walking her dog Chester with her friend Jack when they heard a loud explosion. Smoke and flames came from a burning building and people were shouting for help. Chester barked and ran toward the building. Jack followed him and they helped a boy escape through a ground-floor window before firefighters arrived and rescued two more people.",
+        readingTh: "มิสวอลเตอร์สกำลังพาสุนัขชื่อเชสเตอร์เดินเล่นกับแจ็คตอนที่ได้ยินเสียงระเบิดดังสนั่น ควันและเปลวไฟพุ่งออกจากตึกและมีคนร้องขอความช่วยเหลือ เชสเตอร์เห่าและวิ่งไปที่ตึก แจ็คจึงตามไปและช่วยกันพาเด็กชายคนหนึ่งออกมาทางหน้าต่างชั้นล่างได้ก่อนที่นักดับเพลิงจะมาช่วยอีก 2 คน",
+        vocab: [
+          { icon: "🔥", word: "explosion", th: "การระเบิด", ex: "We heard a loud explosion." },
+          { icon: "🚒", word: "firefighters", th: "นักดับเพลิง", ex: "The firefighters arrived quickly." },
+          { icon: "🏚️", word: "collapse", th: "พังถล่ม", ex: "They got people out before the building collapsed." },
+          { icon: "😱", word: "scream", th: "กรีดร้อง", ex: "People were screaming for help." },
+          { icon: "🐕", word: "bark", th: "เห่า", ex: "My dog Chester was barking wildly." },
+          { icon: "🦸", word: "save", th: "ช่วยชีวิต", ex: "Jack and Chester saved that boy." }
+        ],
+        tip: "<b>Grammar Tip (Interrogative):</b> <b>Was/Were + ประธาน + V.-ing?</b> ตอบสั้น: <i>Yes, she was. / No, he wasn't.</i>",
+        speakTitle: "ฝึกออกเสียงคำถาม Past continuous",
+        speaking: [
+          { label: "Question (↗)", text: "Was Miss Walters walking her dog?", note: "ขึ้นเสียงสูงท้ายประโยค" },
+          { label: "Short Answer", text: "Yes, she was.", note: "ตอบรับชัดเจน" },
+          { label: "Question (↗)", text: "Were you playing tennis yesterday afternoon?", note: "เน้นเสียง tennis" },
+          { label: "Short Answer", text: "No, I wasn't. I was studying English.", note: "เน้นคำว่า studying" }
+        ],
+        questions: [
+          { q: "1. (หน้า 76) Who was Miss Walters walking with when the explosion happened?", opts: ["Detective Ronaldson", "her friend Jack and her dog Chester", "a firefighter"], ans: 1 },
+          { q: "2. (หน้า 76) Who did Jack and Chester rescue from the burning building?", opts: ["a woman", "a boy", "a cat"], ans: 1 },
+          { q: "3. (หน้า 76) How many people did the firefighters manage to get out?", opts: ["two people", "three people", "five people"], ans: 0 },
+          { q: "4. (Grammar) '___ he chasing something?' 'No, he wasn't.'", opts: ["Were", "Was", "Did"], ans: 1 }
+        ]
+      },
+      "4.3": {
+        id: "M5-U4.3",
+        badge: "Unit 4.3 • Crime & Past continuous vs Past simple",
+        title: "Breaking the law",
+        desc: "คำศัพท์อาชญากรรม ข่าวตลก Caught While Snacking และ Past continuous vs Past simple",
+        banner: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านข่าวหน้า 78–79 ('Caught While Snacking' & 'Arrest Me!')",
+        readingTitle: "Caught While Snacking (สรุปย่อ)",
+        readingEn: "A hungry burglar in Amsterdam broke into a house at 2 am on Saturday. Instead of stealing cash, he went straight to the kitchen, opened the fridge, and started frying fish and drinking lemonade. The smell of cooking woke up the woman sleeping upstairs. She quietly went downstairs, saw the stranger in her kitchen, and immediately called the police to arrest him.",
+        readingTh: "โจรหิวโซคนหนึ่งในอัมสเตอร์ดัมงัดบ้านตอนตี 2 ของวันเสาร์ แทนที่จะขโมยเงิน เขากลับเดินตรงเข้าครัว เปิดตู้เย็น แล้วทอดปลาและดื่มน้ำมะนาวกิน กลิ่นอาหารปลุกเจ้าของบ้านที่นอนอยู่ชั้นบนให้ตื่น เธอจึงแอบลงมาดูแล้วรีบโทรแจ้งตำรวจมาจับตัวเขา",
+        vocab: [
+          { icon: "🕵️", word: "burglary", th: "การงัดแงะขโมยของ", ex: "Most burglars break into empty houses." },
+          { icon: "🛍️", word: "shoplifting", th: "การขโมยของในร้านค้า", ex: "Police arrested the shoplifter in the toy shop." },
+          { icon: "🏦", word: "robbery", th: "การปล้น", ex: "They tried to rob a bank." },
+          { icon: "🚗", word: "speeding", th: "การขับรถเร็วเกินกำหนด", ex: "Driving over the speed limit is speeding." },
+          { icon: "👮", word: "arrest", th: "จับกุม", ex: "The police arrived to arrest the burglar." },
+          { icon: "🔥", word: "arson", th: "การวางเพลิง", ex: "Setting fire to a building is arson." }
+        ],
+        tip: "<b>Everyday English (Expressing surprise):</b> <i>No way! / I don't believe it! / Really? / Is that a fact? / Oh no!</i>",
+        speakTitle: "ฝึกออกเสียงประโยคแสดงความประหลาดใจ",
+        speaking: [
+          { label: "Surprise", text: "No way! I don't believe it!", note: "ใส่อารมณ์ประหลาดใจ" },
+          { label: "Surprise", text: "Really? Is that a fact?", note: "ขึ้นเสียงสูงท้ายประโยค" },
+          { label: "Grammar", text: "She was sleeping when the phone rang.", note: "Past cont คู่กับ Past simple" },
+          { label: "Story", text: "The police immediately arrested the burglar.", note: "เน้นเสียง imMEdiately" }
+        ],
+        questions: [
+          { q: "1. (หน้า 78) What did the hungry burglar in Amsterdam do in the kitchen?", opts: ["stole a fridge", "fried fish and drank lemonade", "washed the dishes"], ans: 1 },
+          { q: "2. (หน้า 78) What woke up the woman upstairs?", opts: ["a loud crash", "the smell of cooking", "the police siren"], ans: 1 },
+          { q: "3. (หน้า 78 - Arrest Me!) Where did the speeding car driver accidentally land?", opts: ["in a river", "in a police station car park", "in a toy shop"], ans: 1 },
+          { q: "4. (Grammar) 'Jenny was having a shower when the phone ___.'", opts: ["ring", "was ringing", "rang"], ans: 2 }
+        ]
+      },
+      "4.4": {
+        id: "M5-U4.4",
+        badge: "Unit 4.4 • Legends & Prepositions of movement",
+        title: "Encounters",
+        desc: "สัตว์ประหลาดในตำนาน Bigfoot & Ogopogo และคำบุพบทบอกทิศทางการเคลื่อนที่",
+        banner: "https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านเรื่อง 'FACT OR FICTION?' ได้ที่หนังสือเรียน หน้า 80–81",
+        readingTitle: "Fact or Fiction: Bigfoot & Ogopogo (สรุปย่อ)",
+        readingEn: "In 1958 in northern California, workers found giant footprints around their equipment. Two men spotted a 2.5-metre-tall creature with long dark hair walking on two legs—Bigfoot. In Canada's Lake Okanagan, people tell stories about Ogopogo, a water monster like a 9-metre snake with a goat-shaped head, small fins, and a short tail.",
+        readingTh: "ในปี 1958 ทางตอนเหนือของแคลิฟอร์เนีย คนงานพบรอยเท้ายักษ์รอบอุปกรณ์ และเห็นสิ่งมีชีวิตสูง 2.5 เมตร มีขนยาวสีเข้มเดินสองขาคือ บิ๊กฟุต ส่วนในทะเลสาบโอกานาแกน ประเทศแคนาดา มีตำนานสัตว์ประหลาดน้ำ โอโกโปโก ที่ตัวเหมือนงูยาว 9 เมตร หัวเหมือนแพะ มีครีบเล็กๆ และหางสั้น",
+        vocab: [
+          { icon: "👣", word: "footprints", th: "รอยเท้า", ex: "They found giant human-like footprints." },
+          { icon: "🐉", word: "legend", th: "ตำนาน", ex: "Every country has its own legends." },
+          { icon: "➡️", word: "across", th: "ข้ามไปอีกฝั่ง", ex: "Run across the road carefully." },
+          { icon: "〰️", word: "along", th: "ไปตามแนว", ex: "Run along the path to the bridge." },
+          { icon: "🕳️", word: "through", th: "ลอดผ่าน / ทะลุ", ex: "Go through the rocky tunnel." },
+          { icon: "⬆️", word: "towards", th: "มุ่งหน้าไปยัง", ex: "Walk towards the big tree." }
+        ],
+        tip: "<b>Prepositions of Movement:</b> <b>across</b> (ข้าม) | <b>along</b> (ตามแนว) | <b>into</b> (เข้าไปข้างใน) | <b>over</b> (ข้ามเหนือ) | <b>through</b> (ทะลุผ่าน) | <b>past</b> (เดินผ่านเลยไป)",
+        speakTitle: "ฝึกออกเสียงคำบุพบทบอกทิศทาง",
+        speaking: [
+          { label: "Movement", text: "Run along the path to find the bridge.", note: "เน้นเสียง along" },
+          { label: "Movement", text: "Go through the rocky tunnel.", note: "through ออกเสียง /θruː/" },
+          { label: "Movement", text: "Climb up the tree before he sees you.", note: "เน้นเสียง climb up" },
+          { label: "Story", text: "It disappeared into the trees.", note: "เน้นเสียง disappeared" }
+        ],
+        questions: [
+          { q: "1. (หน้า 80) Where is the land of Bigfoot according to Ross?", opts: ["Canada", "northern California", "Chile"], ans: 1 },
+          { q: "2. (หน้า 80) How tall was the giant creature (Bigfoot) they spotted?", opts: ["2.5 metres", "9 metres", "15 metres"], ans: 0 },
+          { q: "3. (หน้า 80) What does Ogopogo look like?", opts: ["a giant bear", "a snake with a goat-shaped head", "a flying bird"], ans: 1 },
+          { q: "4. (Grammar) 'There's a rocky tunnel. Go ___ it.'", opts: ["through", "up", "over"], ans: 0 }
+        ]
+      },
+      "4.5": {
+        id: "M5-U4.5",
+        badge: "Unit 4.5 • Kitchen accident & When / While",
+        title: "That hurt!",
+        desc: "เรื่องเล่าอุบัติเหตุในครัวของ Joe & Peter และการใช้ when / while",
+        banner: "https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านและเรียงลำดับเรื่องของ Joe & Peter ได้ที่หนังสือเรียน หน้า 82–83",
+        readingTitle: "That hurt! (สรุปย่อ)",
+        readingEn: "Last Saturday, Joe was cooking dinner while Peter was having a bath. Joe cut his finger chopping potatoes, dropped a roll of paper towels near the cooker, and went to get a bandage. The paper caught fire and gave off smoke. Peter ran in, knocked over the frying pan of hot oil, and burned his bare feet. Joe slipped on the oil and sprained his wrist and ankle.",
+        readingTh: "วันเสาร์ที่ผ่านมา โจกำลังทำอาหารเย็นขณะปีเตอร์อาบน้ำ โจโดนมีดบาดนิ้วตอนหั่นมันฝรั่งเลยวางม้วนกระดาษทิชชู่ใกล้เตาแล้วเดินไปหยิบผ้าพันแผล กระดาษติดไฟเกิดควัน ปีเตอร์วิ่งเข้ามาชนกระทะน้ำมันร้อนหกลวกเท้า ส่วนโจลื่นน้ำมันจนข้อมือและข้อเท้าแพลง",
+        vocab: [
+          { icon: "🩹", word: "bandage", th: "ผ้าพันแผล", ex: "Joe went to his bedroom to find a bandage." },
+          { icon: "🤕", word: "sprained wrist", th: "ข้อมือแพลง", ex: "Joe also had a sprained wrist." },
+          { icon: "🩸", word: "bleeding", th: "เลือดไหล", ex: "He cut his finger and it was bleeding." },
+          { icon: "🔥", word: "burst into flames", th: "ไฟลุกท่วม", ex: "Soon the kitchen was in flames." },
+          { icon: "💨", word: "smoke", th: "ควันไฟ", ex: "The kitchen was full of smoke." },
+          { icon: "🍌", word: "slip", th: "ลื่นล้ม", ex: "He slipped on the oil and banged his ankle." }
+        ],
+        tip: "<b>Grammar Tip (When vs While):</b> ตามหลัง <b>while</b> ใช้ <b>Past continuous</b> (<i>While he was walking...</i>) | ตามหลัง <b>when</b> มักใช้ <b>Past simple</b> (<i>...when it started raining.</i>)",
+        speakTitle: "ฝึกออกเสียงประโยค when / while",
+        speaking: [
+          { label: "When", text: "He was walking to work when it started raining.", note: "แบ่งจังหวะตรง when" },
+          { label: "While", text: "While he was frying some fish, the oil caught fire.", note: "แบ่งจังหวะตรงเครื่องหมายจุลภาค" },
+          { label: "Vocab", text: "He cut his finger and it was bleeding.", note: "ออกเสียง bleeding ชัดเจน" },
+          { label: "Vocab", text: "Luckily, there were no broken bones.", note: "เน้นเสียง broken bones" }
+        ],
+        questions: [
+          { q: "1. (หน้า 82) What was Peter doing while Joe was cooking dinner?", opts: ["having a bath", "sleeping", "watching TV"], ans: 0 },
+          { q: "2. (หน้า 82) What did Joe drop near the cooker?", opts: ["a frying pan", "a roll of paper towels", "his bandage"], ans: 1 },
+          { q: "3. (หน้า 82) What happened to Peter's bare feet?", opts: ["he cut them", "hot oil burned them", "he broke them"], ans: 1 },
+          { q: "4. (Grammar) 'I was painting my bedroom ___ I fell off the ladder!'", opts: ["while", "when", "during"], ans: 1 }
+        ]
+      },
+      "4.6": {
+        id: "M5-U4.6",
+        badge: "Unit 4.6 • Fantasy creatures, Linkers & Past perfect",
+        title: "Spooky!",
+        desc: "คำศัพท์สัตว์ในเทพนิยาย เรื่องหลอนในแฟลตใหม่ของ Bob และ Past perfect",
+        banner: "https://images.unsplash.com/photo-1509248961158-e54f6934749c?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านบทสนทนาของ Alex และ Bob ได้ที่หนังสือเรียน หน้า 84–85",
+        readingTitle: "Spooky Flat (สรุปย่อ)",
+        readingEn: "Bob recently moved into a new flat, but strange things happened at night. First, he heard footsteps outside his bedroom, though no one was there. Then he heard a crash, couldn't find anything broken, and the next night he heard noises from the bathroom. When he saw the wet carpet leading to his bedroom, he panicked and ran to Billy's house.",
+        readingTh: "บ็อบเพิ่งย้ายเข้าแฟลตใหม่แต่เจอเรื่องประหลาดตอนกลางคืน คืนแรกได้ยินเสียงฝีเท้าหน้าห้องนอนแต่ไม่มีคน จากนั้นได้ยินเสียงดังโครมแต่ไม่มีอะไรแตก คืนต่อมาได้ยินเสียงจากห้องน้ำและเห็นพรมเปียกเป็นทางไปถึงห้องนอน เขาเลยตกใจกลัวแล้วรีบหนีไปบ้านบิลลี่",
+        vocab: [
+          { icon: "🧙‍♀️", word: "witch", th: "แม่มด", ex: "A witch often appears in fairy tales." },
+          { icon: "👽", word: "alien", th: "มนุษย์ต่างดาว", ex: "The film is about a friendly alien." },
+          { icon: "🧚", word: "fairy", th: "นางฟ้าตัวจิ๋ว", ex: "The fairy had shiny wings." },
+          { icon: "🧝", word: "dwarf", th: "คนแคระ", ex: "A dwarf lived in the forest." },
+          { icon: "👣", word: "footsteps", th: "เสียงฝีเท้า", ex: "He heard footsteps outside his bedroom." },
+          { icon: "👻", word: "spooky", th: "น่าขนลุก / หลอน", ex: "Strange things happen at night—it's spooky!" }
+        ],
+        tip: "<b>Grammar Tip (Past perfect):</b> <b>had + V.3</b> ใช้กับเหตุการณ์ที่เกิด <b>ก่อน</b> อีกเหตุการณ์หนึ่งในอดีต เช่น <i>She had already left before they arrived.</i>",
+        speakTitle: "ฝึกออกเสียงประโยค Past perfect",
+        speaking: [
+          { label: "Past Perfect", text: "She had already left before they arrived.", note: "เน้นเสียง already left" },
+          { label: "Past Perfect", text: "She was scared because she had seen a ghost.", note: "ออกเสียง had seen ชัดเจน" },
+          { label: "Story", text: "I heard footsteps outside my bedroom.", note: "เน้นคำว่า footsteps" },
+          { label: "Linkers", text: "As soon as he saw it, he panicked.", note: "เชื่อมเสียง as soon as" }
+        ],
+        questions: [
+          { q: "1. (หน้า 84) What did Bob hear on his first night in the new flat?", opts: ["footsteps and a crash", "music", "dogs barking"], ans: 0 },
+          { q: "2. (หน้า 84) What did Bob notice about the carpet leading to his bedroom?", opts: ["it was missing", "it was wet", "it was red"], ans: 1 },
+          { q: "3. (หน้า 84) Whose house did Bob run to?", opts: ["Alex's house", "Billy's house", "his parents' house"], ans: 1 },
+          { q: "4. (Grammar) 'He ___ (be) in London for two years before he moved to New York.'", opts: ["had been", "was", "has been"], ans: 0 }
+        ]
+      },
+      "4.7": {
+        id: "M5-U4.7",
+        badge: "Unit 4.7 • Bermuda Triangle & Reported speech (statements)",
+        title: "Mystery zone",
+        desc: "ปริศนาสามเหลี่ยมเบอร์มิวดา และ Reported speech (ประโยคบอกเล่า)",
+        banner: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านบทความ 'The Mystery of the Bermuda Triangle' ได้ที่หนังสือเรียน หน้า 86–87",
+        readingTitle: "The Mystery of the Bermuda Triangle (สรุปย่อ)",
+        readingEn: "Bounded by Florida, Puerto Rico, and Bermuda, the Bermuda Triangle is famous for over 170 disappearances of ships and planes without a trace, including the USS Cyclops and Flight 19. Columbus reported strange lights in 1492. Theories include Edgar Cayce's idea of ancient Atlantis 'fire crystals' and Dr Clennell's scientific theory about methane gas leaking from the sea floor.",
+        readingTh: "พื้นที่ระหว่างฟลอริดา เปอร์โตริโก และเบอร์มิวดา ขึ้นชื่อเรื่องการหายสาบสูญอย่างไร้ร่องรอยของเรือและเครื่องบินกว่า 170 ครั้ง รวมถึงเรือ USS Cyclops และเที่ยวบิน 19 มีทั้งทฤษฎีพลังคริสตัลจากนครแอตแลนติส และทฤษฎีทางวิทยาศาสตร์เรื่องก๊าซมีเทนใต้ทะเล",
+        vocab: [
+          { icon: "🧭", word: "compass", th: "เข็มทิศ", ex: "Columbus reported that the compass didn't work." },
+          { icon: "❓", word: "without a trace", th: "อย่างไร้ร่องรอย", ex: "Ships disappeared without a trace." },
+          { icon: "🚢", word: "vessel", th: "เรือเดินสมุทร", ex: "The USS Cyclops is a missing vessel." },
+          { icon: "💨", word: "methane gas", th: "ก๊าซมีเทน", ex: "Methane gas can change water density." },
+          { icon: "⚓", word: "sink", th: "จมน้ำ", ex: "Low density could cause a ship to sink." }
+        ],
+        tip: "<b>Grammar Tip (Reported statements):</b> เปลี่ยน tense ถอยหลัง 1 ขั้น: Present → Past | Past / Present perfect → Past perfect | <b>will → would</b> | ใช้ <b>said (that)</b> หรือ <b>told + กรรม + (that)</b>",
+        speakTitle: "ฝึกออกเสียงประโยค Reported speech",
+        speaking: [
+          { label: "Reported", text: "He said that he liked sailing.", note: "Present simple ถอยเป็น Past" },
+          { label: "Reported", text: "They said that they would hire a boat.", note: "will เปลี่ยนเป็น would" },
+          { label: "Say vs Tell", text: "Lisa told us that she had found a new job.", note: "told ตามด้วยกรรม (us)" },
+          { label: "Fact", text: "Ships disappeared without a trace.", note: "เน้นเสียง without a trace" }
+        ],
+        questions: [
+          { q: "1. (หน้า 86) Which three points bound the Bermuda Triangle?", opts: ["London, Paris, Rome", "Florida, Puerto Rico, Bermuda", "Canada, Mexico, Chile"], ans: 1 },
+          { q: "2. (หน้า 86) Which explorer reported strange lights in the triangle in 1492?", opts: ["Christopher Columbus", "Captain Cook", "Marco Polo"], ans: 0 },
+          { q: "3. (หน้า 86) What gas did Dr Clennell suggest might cause ships to sink?", opts: ["oxygen", "methane gas", "helium"], ans: 1 },
+          { q: "4. (Grammar) 'He ___ me that he would be late.'", opts: ["said", "told", "say"], ans: 1 }
+        ]
+      },
+      "4.8": {
+        id: "M5-U4.8",
+        badge: "Unit 4.8 • At the sea & Short story writing",
+        title: "Story time",
+        desc: "เรื่องสั้นเรือผีสิง Lady Diane และเทคนิคการเล่าเรื่อง/เชื่อมประโยค",
+        banner: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านเรื่องเรือผีสิง 'Lady Diane' ได้ที่หนังสือเรียน หน้า 88–89",
+        readingTitle: "The Ghost Ship 'Lady Diane' (สรุปย่อ)",
+        readingEn: "Jack and Tony were sailing around Bermuda when a storm hit and their boat began sinking. A strange black ship appeared. They climbed a ladder on board and saw a captain and crew, but when Jack tried to shake the captain's hand, the captain vanished and they fainted. They woke up on the beach, where a local man told them it was the cursed ghost ship 'Lady Diane'.",
+        readingTh: "แจ็คกับโทนี่กำลังล่องเรือแถวเบอร์มิวดาแล้วเจอพายุจนเรือเริ่มจม เรือสีดำประหลาดโผล่มา พวกเขาปีนบันไดขึ้นไปเจอกัปตันกับลูกเรือ แต่พอยื่นมือไปจับ กัปตันกลับหายวับไปต่อหน้าจนทั้งคู่สลบ พวกเขาฟื้นขึ้นมาบนชายหาดและรู้จากชาวบ้านว่านั่นคือเรือผีสิงต้องคำสาป 'Lady Diane'",
+        vocab: [
+          { icon: "⛵", word: "sail", th: "ล่องเรือใบ", ex: "Jack and Tony were sailing their boat." },
+          { icon: "🪜", word: "ladder", th: "บันไดพาด", ex: "A ladder dropped down the side of the ship." },
+          { icon: "😵", word: "faint", th: "เป็นลมหมดสติ", ex: "Jack and Tony immediately fainted." },
+          { icon: "🏴‍☠️", word: "pirate ship", th: "เรือโจรสลัด", ex: "That ship was the famous pirate ghost ship." },
+          { icon: "✨", word: "curse", th: "คำสาป", ex: "The captain cursed them to sail forever." }
+        ],
+        tip: "<b>Writing Tip (Linkers):</b> <b>and</b> (เชื่อมเรื่องคล้อยตาม) | <b>but</b> (ขัดแย้ง) | <b>because</b> (บอกเหตุผล) | <b>so</b> (บอกผลลัพธ์)",
+        speakTitle: "ฝึกออกเสียงคำเชื่อมและประโยคเล่าเรื่อง",
+        speaking: [
+          { label: "Setting", text: "It was a hot summer evening.", note: "ใช้น้ำเสียงเล่าเรื่อง" },
+          { label: "Climax", text: "The captain disappeared before their eyes.", note: "เน้นเสียง disappeared" },
+          { label: "Ending", text: "They were horrified, but happy to be safe.", note: "เน้นเสียง relieved/safe" },
+          { label: "Linker", text: "He arrived early because he didn't want to miss it.", note: "เชื่อมด้วย because" }
+        ],
+        questions: [
+          { q: "1. (หน้า 88) Where were Jack and Tony sailing?", opts: ["around England", "around Bermuda", "around Chile"], ans: 1 },
+          { q: "2. (หน้า 88) What happened when Jack tried to shake the captain's hand?", opts: ["the captain smiled", "the captain disappeared", "the boat fixed itself"], ans: 1 },
+          { q: "3. (หน้า 88) What was the name of the famous pirate ghost ship?", opts: ["Lady Diane", "USS Cyclops", "Black Pearl"], ans: 0 },
+          { q: "4. (Grammar) 'We were glad to arrive ___ we were exhausted.'", opts: ["so", "because", "but"], ans: 1 }
+        ]
+      },
+      "4.9": {
+        id: "M5-U4.9",
+        badge: "Unit 4.9 • Materials & Reported questions/commands",
+        title: "Still a mystery",
+        desc: "วัสดุก่อสร้าง ปริศนารูปปั้นโมอายเกาะอีสเตอร์ และ Reported questions / commands",
+        banner: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านบทความ 'Rapa Nui' (Easter Island) ได้ที่หนังสือเรียน หน้า 90–91",
+        readingTitle: "Rapa Nui: Easter Island (สรุปย่อ)",
+        readingEn: "Easter Island (Rapa Nui) lies in the Pacific Ocean and is famous for the moai—enormous stone statues carved from volcanic rock. Experts still aren't sure why or how the islanders moved these huge figures around the island. Nearly 400 statues stand at Rano Raraku quarry, some still incomplete. Locals say the statues represent ancestors watching over the villages.",
+        readingTh: "เกาะอีสเตอร์ (ราปานุย) ตั้งอยู่ในมหาสมุทรแปซิฟิก ขึ้นชื่อเรื่องรูปปั้นหินขนาดมหึมาที่เรียกว่า โมอาย ผู้เชี่ยวชาญยังไม่แน่ใจว่าชาวเกาะสร้างและเคลื่อนย้ายหินเหล่านี้ได้อย่างไร ที่เหมืองหิน Rano Raraku มีรูปปั้นเกือบ 400 ตัว โดยชาวบ้านเชื่อว่าเป็นใบหน้าของบรรพบุรุษที่คอยปกปักรักษาหมู่บ้าน",
+        vocab: [
+          { icon: "🧱", word: "brick", th: "อิฐ", ex: "The Ancient Egyptians used brick to build pyramids." },
+          { icon: "🪨", word: "stone", th: "หิน", ex: "The moai are enormous stone structures." },
+          { icon: "🏛️", word: "marble", th: "หินอ่อน", ex: "Ancient Greeks built the Parthenon with marble." },
+          { icon: "⚙️", word: "iron", th: "เหล็ก", ex: "The Iron Pillar of Delhi is made of iron." },
+          { icon: "🗿", word: "enormous", th: "มหึมา", ex: "The moai are enormous statues." },
+          { icon: "👴", word: "ancestors", th: "บรรพบุรุษ", ex: "They represent the faces of their ancestors." }
+        ],
+        tip: "<b>Grammar Tip (Reported questions/commands):</b> คำถาม Yes/No ใช้ <b>asked if/whether</b> | คำสั่งใช้ <b>ordered/told + sb + (not) to + V.1</b> | ขอร้องใช้ <b>asked/begged + sb + (not) to + V.1</b>",
+        speakTitle: "ฝึกออกเสียง Reported questions & commands",
+        speaking: [
+          { label: "Question", text: "He asked if I had internet at home.", note: "ใช้ if ในประโยคคำถาม Yes/No" },
+          { label: "Command", text: "She ordered him to turn off the TV.", note: "ใช้ to + V.1" },
+          { label: "Request", text: "She asked them not to tell her.", note: "ปฏิเสธใช้ not to + V.1" },
+          { label: "Fact", text: "The moai face inland to watch over the villages.", note: "เน้นเสียง inland" }
+        ],
+        questions: [
+          { q: "1. (หน้า 90) What is the original name of Easter Island?", opts: ["Rapa Nui", "Atlantis", "Chiloe"], ans: 0 },
+          { q: "2. (หน้า 90) According to legend, who do the moai statues represent?", opts: ["animals", "the islanders' ancestors", "explorers"], ans: 1 },
+          { q: "3. (หน้า 90) Nearly how many statues stand in the Rano Raraku area?", opts: ["40", "400", "4,000"], ans: 1 },
+          { q: "4. (Grammar) 'She said: Turn off the TV!' → She ordered him ___ off the TV.", opts: ["turn", "to turn", "turning"], ans: 1 }
+        ]
+      },
+      "4.10": {
+        id: "M5-U4.10",
+        badge: "Unit 4.10 • Cave-in rescue & Articles (a/an – the)",
+        title: "Rescue",
+        desc: "เหตุการณ์ช่วยชีวิตคนงานเหมือง 33 คนในชิลี และการใช้ Articles (a/an – the)",
+        banner: "https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านบทความ 'CAVE-IN!' ได้ที่หนังสือเรียน หน้า 92–93",
+        readingTitle: "CAVE-IN! Chilean Miners Rescue (สรุปย่อ)",
+        readingEn: "On 5th August 2010, the San Jose copper-gold mine in Chile collapsed, trapping 33 miners 700 metres underground. They survived on two days' worth of emergency supplies for 17 days until rescuers drilled through on 22nd August. On 13th October 2010, all 33 miners were pulled out safely one by one using a special rescue capsule.",
+        readingTh: "เมื่อวันที่ 5 สิงหาคม 2010 เหมืองซานโฮเซในประเทศชิลีถล่ม ทำให้คนงานเหมือง 33 คนติดอยู่ใต้ดินลึก 700 เมตร พวกเขาประทังชีวิตด้วยเสบียงฉุกเฉินนานกว่า 17 วันจนทีมกู้ภัยเจาะรูติดต่อได้ในวันที่ 22 สิงหาคม และในวันที่ 13 ตุลาคม 2010 ทุกคนได้รับการช่วยเหลือขึ้นมาอย่างปลอดภัยด้วยแคปซูลกู้ภัย",
+        vocab: [
+          { icon: "⛏️", word: "mine", th: "เหมืองแร่", ex: "Their mine collapsed 700 metres below ground." },
+          { icon: "🥫", word: "emergency supplies", th: "เสบียงฉุกเฉิน", ex: "They only had two days' worth of emergency supplies." },
+          { icon: "🕳️", word: "drill a hole", th: "เจาะรู", ex: "Rescuers drilled a hole into the mine." },
+          { icon: "🚀", word: "capsule", th: "แคปซูลกู้ภัย", ex: "They used a special capsule to pull miners out." },
+          { icon: "🤗", word: "hug", th: "กอด", ex: "They hugged their families after coming out." }
+        ],
+        tip: "<b>Grammar Tip (Articles):</b> ใช้ <b>a/an</b> กับคำนามนับได้เอกพจน์ไม่ชี้เฉพาะ | ใช้ <b>the</b> กับสิ่งที่ชี้เฉพาะ แม่น้ำ (<i>the Vistula River</i>) หรือกลุ่มคน (<i>the homeless</i>) | ไม่ใส่ article หน้าชื่อประเทศทั่วไป (<i>Chile</i>)",
+        speakTitle: "ฝึกออกเสียงคำศัพท์จากข่าวช่วยชีวิต",
+        speaking: [
+          { label: "News", text: "Thirty-three miners were trapped underground.", note: "เน้นเสียง trapped" },
+          { label: "News", text: "Rescuers used a special capsule to free them.", note: "ออกเสียง capsule ชัดเจน" },
+          { label: "Article", text: "This disaster happened in Chile.", note: "ไม่ใส่ the หน้า Chile" },
+          { label: "Article", text: "An earthquake can do a lot of damage.", note: "ใช้ an นำหน้าเสียงสระ" }
+        ],
+        questions: [
+          { q: "1. (หน้า 92) How many miners were trapped in the San Jose mine in Chile?", opts: ["17 miners", "33 miners", "700 miners"], ans: 1 },
+          { q: "2. (หน้า 92) How many metres below ground were they trapped?", opts: ["33 metres", "90 metres", "700 metres"], ans: 2 },
+          { q: "3. (หน้า 92) What did rescuers use to pull the miners out one by one?", opts: ["a special capsule", "a ladder", "a rope only"], ans: 0 },
+          { q: "4. (Grammar) '___ earthquake can do a lot of damage.'", opts: ["A", "An", "The"], ans: 1 }
+        ]
+      },
+      "CC1": {
+        id: "M5-CC1",
+        badge: "Culture Corner 1 • Social Manners",
+        title: "Manners in the UK",
+        desc: "มารยาททางสังคมและการรับประทานอาหารในสหราชอาณาจักร",
+        banner: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านบทความ 'Manners... in the UK' ได้ที่หนังสือเรียน หน้า 96",
+        readingTitle: "Manners in the UK (สรุปย่อ)",
+        readingEn: "When meeting someone in the UK, shake hands, smile, and use small talk like weather, sports, or films—avoid sensitive topics such as age, money, politics, or gossip. For food etiquette, say 'please' and 'thank you', arrive on time, use a knife and fork properly, and never lift your plate off the table.",
+        readingTh: "เมื่อพบผู้คนในสหราชอาณาจักร ควรจับมือ ยิ้ม และชวนคุยเรื่องเบาๆ เช่น อากาศ กีฬา หรือภาพยนตร์ หลีกเลี่ยงหัวข้ออ่อนไหวอย่างอายุ เงิน การเมือง หรือเรื่องซุบซิบ ส่วนมารยาทบนโต๊ะอาหารควรพูด please/thank you มาตรงเวลา ใช้มีดกับส้อม และอย่ายกจานขึ้นจากโต๊ะ",
+        vocab: [
+          { icon: "🤝", word: "shake hands", th: "จับมือทักทาย", ex: "Shake hands and smile when you meet someone." },
+          { icon: "💬", word: "small talk", th: "การคุยสัพเพเหระ", ex: "Talking about sports or films is good small talk." },
+          { icon: "👀", word: "eye contact", th: "การสบตา", ex: "Make eye contact to show interest." },
+          { icon: "🍽️", word: "food etiquette", th: "มารยาทการกิน", ex: "Always use a knife and fork correctly." }
+        ],
+        tip: "<b>Culture Tip:</b> ในอังกฤษ <b>never lift your plate or bowl off the table</b> และหลีกเลี่ยงการถามเรื่อง <b>age, money, politics</b>",
+        speakTitle: "ฝึกออกเสียงคำศัพท์มารยาท",
+        speaking: [
+          { label: "Tip", text: "Shake hands and smile when you first meet someone.", note: "น้ำเสียงเป็นมิตร" },
+          { label: "Tip", text: "Avoid sensitive topics like age and politics.", note: "เน้นเสียง sensitive" }
+        ],
+        questions: [
+          { q: "1. (หน้า 96) What should you do the first time you meet someone in the UK?", opts: ["hug them", "shake hands and smile", "talk about money"], ans: 1 },
+          { q: "2. (หน้า 96) Which topic should you AVOID in small talk?", opts: ["films", "sports", "politics and gossip"], ans: 2 },
+          { q: "3. (หน้า 96) Which food etiquette rule is true?", opts: ["lift your bowl off the table", "say please and thank you", "arrive late"], ans: 1 }
+        ]
+      },
+      "CU1": {
+        id: "M5-CU1",
+        badge: "Curricular Cut 1 • PSHE",
+        title: "Safety Signs",
+        desc: "ประเภท รูปร่าง และความหมายของป้ายจราจรในสหราชอาณาจักร",
+        banner: "https://images.unsplash.com/photo-1519817914152-22d216bb9170?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านบทความ 'Safety' ได้ที่หนังสือเรียน หน้า 97",
+        readingTitle: "Traffic Signs in the UK (สรุปย่อ)",
+        readingEn: "There are over 150 different traffic signs in the UK. Regulatory signs (usually circular, except octagonal Stop and upside-down triangle Give Way) say what drivers must or mustn't do. Warning signs and road works signs are triangular. Information signs are rectangular with blue backgrounds and white letters.",
+        readingTh: "ในสหราชอาณาจักรมีป้ายจราจรมากกว่า 150 แบบ ป้ายบังคับมักเป็นวงกลม (ยกเว้นป้าย Stop 8 เหลี่ยม และ Give Way สามเหลี่ยมคว่ำ) ป้ายเตือนและป้ายซ่อมทางเป็นสามเหลี่ยม ส่วนป้ายให้ข้อมูลเป็นสี่เหลี่ยมผืนผ้าพื้นน้ำเงินตัวอักษรขาว",
+        vocab: [
+          { icon: "🛑", word: "regulatory signs", th: "ป้ายบังคับ", ex: "Regulatory signs say what drivers must do." },
+          { icon: "⚠️", word: "warning signs", th: "ป้ายเตือน", ex: "Warning signs are usually triangular." },
+          { icon: "🚧", word: "road works signs", th: "ป้ายเขตก่อสร้าง/ซ่อมทาง", ex: "Road works signs tell drivers people are working ahead." },
+          { icon: "ℹ️", word: "information signs", th: "ป้ายบอกข้อมูล/สถานที่", ex: "Information signs are normally rectangular." }
+        ],
+        tip: "<b>Shape Tip:</b> <b>octagonal</b> = 8 เหลี่ยม (Stop) | <b>triangular</b> = สามเหลี่ยม (Warning) | <b>rectangular</b> = สี่เหลี่ยมผืนผ้า (Info)",
+        speakTitle: "ฝึกออกเสียงชื่อป้ายและรูปทรง",
+        speaking: [
+          { label: "Sign", text: "Warning signs are usually triangular.", note: "ออกเสียง triANgular" },
+          { label: "Sign", text: "Information signs are rectangular.", note: "ออกเสียง recTANgular" }
+        ],
+        questions: [
+          { q: "1. (หน้า 97) Over how many different traffic signs are there in the UK?", opts: ["50", "150", "500"], ans: 1 },
+          { q: "2. (หน้า 97) What shape is a 'Stop' sign?", opts: ["circular", "octagonal", "rectangular"], ans: 1 },
+          { q: "3. (หน้า 97) What shape are warning signs usually?", opts: ["triangular", "octagonal", "blue circles"], ans: 0 }
+        ]
+      },
+      "CC2": {
+        id: "M5-CC2",
+        badge: "Culture Corner 2 • Green Space",
+        title: "Amazon Rainforest",
+        desc: "ความสำคัญและภัยคุกคามต่อป่าแอมะซอนในอเมริกาใต้",
+        banner: "https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านบทความ 'Amazon Rainforest' ได้ที่หนังสือเรียน หน้า 98",
+        readingTitle: "Amazon Rainforest (สรุปย่อ)",
+        readingEn: "Covering 6,000,000 square km in South America (almost half of Brazil), the Amazon rainforest holds about 30% of the world's plant, animal, and insect species, including the rare pink dolphin. Its plants help scientists make medicines. However, 137 species die every day due to hunting and deforestation.",
+        readingTh: "ป่าแอมะซอนครอบคลุมพื้นที่ 6 ล้าน ตร.กม. ในอเมริกาใต้ (เกือบครึ่งหนึ่งของบราซิล) เป็นบ้านของสิ่งมีชีวิตถึง 30% ของโลก รวมถึงโลมาสีชมพูหายาก พืชในป่าใช้ทำยาได้ แต่ทุกวันมีสิ่งมีชีวิตสูญหายถึง 137 สายพันธุ์จากการล่าสัตว์และการตัดไม้ทำลายป่า",
+        vocab: [
+          { icon: "🌳", word: "deforestation", th: "การตัดไม้ทำลายป่า", ex: "Species die because of deforestation." },
+          { icon: "🐬", word: "rare pink dolphin", th: "โลมาสีชมพูหายาก", ex: "The rare pink dolphin lives in the Amazon river." },
+          { icon: "💊", word: "medicines", th: "ยารักษาโรค", ex: "Scientists discover cures for diseases from plants." }
+        ],
+        tip: "<b>Fact Tip:</b> ผู้คนเรียกป่าแอมะซอนว่า <b>'the lungs of our planet'</b> (ปอดของโลก)",
+        speakTitle: "ฝึกออกเสียงประโยคเกี่ยวกับป่าแอมะซอน",
+        speaking: [
+          { label: "Fact", text: "People call the Amazon rainforest the lungs of our planet.", note: "เน้นเสียง lungs of our planet" },
+          { label: "Fact", text: "It covers almost half of Brazil.", note: "ออกเสียง Brazil ชัดเจน" }
+        ],
+        questions: [
+          { q: "1. (หน้า 98) Where is the Amazon rainforest located?", opts: ["South America", "Africa", "Asia"], ans: 0 },
+          { q: "2. (หน้า 98) What percentage of the world's species live there?", opts: ["about 10%", "about 30%", "about 80%"], ans: 1 },
+          { q: "3. (หน้า 98) How many plants and animals die every day from deforestation?", opts: ["137", "300", "3,000"], ans: 0 }
+        ]
+      },
+      "CU2": {
+        id: "M5-CU2",
+        badge: "Curricular Cut 2 • Science",
+        title: "On Cloud Nine",
+        desc: "วิทยาศาสตร์ของการเกิดเมฆ สี และประเภทของก้อนเมฆ",
+        banner: "https://images.unsplash.com/photo-1513002749550-c59d786ef5e9?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านบทความ 'On Cloud Nine' ได้ที่หนังสือเรียน หน้า 99",
+        readingTitle: "On Cloud Nine (สรุปย่อ)",
+        readingEn: "A cloud is a collection of billions of tiny droplets of water, ice crystals, or both. Clouds look white because they reflect sunlight, and grey when sunlight cannot pass through. Cumulus clouds are white and puffy like cotton, while stratus clouds are greyish and can cover the whole sky.",
+        readingTh: "ก้อนเมฆเกิดจากละอองน้ำและผลึกน้ำแข็งนับพันล้านหยด เมฆมีสีขาวเพราะสะท้อนแสงอาทิตย์ และเป็นสีเทาเมื่อแสงทะลุผ่านไม่ได้ เมฆคิวมูลัสจะมีสีขาวฟูเหมือนสำลี ส่วนเมฆสเตรตัสเป็นสีเทาและแผ่ปกคลุมได้ทั่วท้องฟ้า",
+        vocab: [
+          { icon: "💧", word: "droplets", th: "ละอองน้ำขนาดเล็ก", ex: "Clouds are made of tiny droplets of water." },
+          { icon: "❄️", word: "ice crystals", th: "ผลึกน้ำแข็ง", ex: "Clouds can contain water or ice crystals." },
+          { icon: "☁️", word: "cumulus", th: "เมฆคิวมูลัส (ก้อนฟู)", ex: "Cumulus clouds look like floating cotton." },
+          { icon: "🌫️", word: "stratus", th: "เมฆสเตรตัส (แผ่นเทา)", ex: "Stratus clouds can cover the whole sky." }
+        ],
+        tip: "<b>Science Tip:</b> <b>reflect</b> = สะท้อนแสง | <b>puffy</b> = ฟูเหมือนปุยฝ้าย",
+        speakTitle: "ฝึกออกเสียงคำศัพท์วิทยาศาสตร์",
+        speaking: [
+          { label: "Science", text: "Clouds are white because they reflect sunlight.", note: "เน้นเสียง reflect" },
+          { label: "Science", text: "Cumulus clouds look like floating cotton.", note: "ออกเสียง cumulus ให้ชัด" }
+        ],
+        questions: [
+          { q: "1. (หน้า 99) Why do clouds appear white?", opts: ["they are full of snow", "they reflect light from the sun", "they float high"], ans: 1 },
+          { q: "2. (หน้า 99) Which clouds are white and puffy like floating cotton?", opts: ["stratus clouds", "cumulus clouds", "rain clouds"], ans: 1 },
+          { q: "3. (หน้า 99) Which clouds are greyish and can cover the whole sky?", opts: ["stratus clouds", "cumulus clouds", "cotton clouds"], ans: 0 }
+        ]
+      },
+      "CC3": {
+        id: "M5-CC3",
+        badge: "Culture Corner 3 • Summer Holidays",
+        title: "Blackpool",
+        desc: "เมืองตากอากาศชายทะเลชื่อดังของอังกฤษ (Blackpool)",
+        banner: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านบทความ 'Blackpool' ได้ที่หนังสือเรียน หน้า 100",
+        readingTitle: "Blackpool (สรุปย่อ)",
+        readingEn: "Blackpool is the biggest and most popular seaside resort in Britain, with 12 million visitors each year. It offers theatres, an ice rink, the Pleasure Beach Amusement Park, the Blackpool Illuminations light show, and a famous promenade featuring Blackpool Tower.",
+        readingTh: "แบล็กพูลเป็นเมืองตากอากาศชายทะเลที่ใหญ่และดังที่สุดในอังกฤษ มีนักท่องเที่ยวปีละ 12 ล้านคน มีทั้งโรงละคร ลานสเก็ตน้ำแข็ง สวนสนุก Pleasure Beach งานแสดงไฟ และทางเดินริมทะเลที่มีหอคอยแบล็กพูล",
+        vocab: [
+          { icon: "🏖️", word: "seaside resort", th: "เมืองตากอากาศชายทะเล", ex: "Blackpool is a popular seaside resort." },
+          { icon: "🎢", word: "amusement park", th: "สวนสนุก", ex: "Pleasure Beach is a top tourist attraction." },
+          { icon: "✨", word: "illuminations", th: "งานแสดงไฟประดับ", ex: "The Blackpool Illuminations is a light show." },
+          { icon: "🚶", word: "promenade", th: "ทางเดินเลียบทะเล", ex: "The promenade stretches for miles." }
+        ],
+        tip: "<b>Fact Tip:</b> แบล็กพูลต้อนรับนักท่องเที่ยวถึง <b>12 million visitors</b> ต่อปี",
+        speakTitle: "ฝึกออกเสียงสถานที่ท่องเที่ยว",
+        speaking: [
+          { label: "Fact", text: "Blackpool is the most popular seaside resort in Britain.", note: "เน้นเสียง seaside resort" },
+          { label: "Fact", text: "Twelve million people visit there every year.", note: "เน้นตัวเลข twelve million" }
+        ],
+        questions: [
+          { q: "1. (หน้า 100) How many people visit Blackpool every year?", opts: ["1 million", "12 million", "50 million"], ans: 1 },
+          { q: "2. (หน้า 100) What is the Blackpool Illuminations?", opts: ["a light show", "an ice rink", "a beach"], ans: 0 },
+          { q: "3. (หน้า 100) What is Britain's top tourist attraction mentioned here?", opts: ["London Eye", "Pleasure Beach Amusement Park", "Big Ben"], ans: 1 }
+        ]
+      },
+      "CU3": {
+        id: "M5-CU3",
+        badge: "Curricular Cut 3 • History",
+        title: "Inca People",
+        desc: "อารยธรรมอินคาแห่งเทือกเขาแอนดีส (เสื้อผ้า เครื่องประดับ และดนตรี)",
+        banner: "https://images.unsplash.com/photo-1526392060635-9d6019884377?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านบทความ 'INCA: Lost people of the Andes' ได้ที่หนังสือเรียน หน้า 101",
+        readingTitle: "Inca: Lost people of the Andes (สรุปย่อ)",
+        readingEn: "The Inca empire existed from 1200 AD to 1533 AD. Common people wore cotton or llama wool clothes, while the rich wore warmer, colourful Alpaca and Vicuna wool and precious jewellery. Most Incas had long hair, men wore round earrings, and they played flutes called Quenas and Siku.",
+        readingTh: "จักรวรรดิอินคาเจริญรุ่งเรืองระหว่างปี ค.ศ. 1200–1533 คนทั่วไปสวมเสื้อผ้าฝ้ายหรือขนลามะ ส่วนคนรวยสวมขนอัลปากาและบิกูญาพร้อมเครื่องประดับล้ำค่า ชาวอินคาไว้ผมยาว ผู้ชายใส่ต่างหูทรงกลม และเล่นขลุ่ย Quenas กับ Siku",
+        vocab: [
+          { icon: "🧶", word: "wool", th: "ขนสัตว์", ex: "The rich wore wool of Alpacas and Vicunas." },
+          { icon: "💎", word: "jewellery", th: "เครื่องประดับ", ex: "The rich wore the most precious jewellery." },
+          { icon: "🪈", word: "flute", th: "ขลุ่ย", ex: "They played flutes called Quenas and Siku." }
+        ],
+        tip: "<b>History Tip:</b> ชาวอินคาใช้ <b>การแต่งกายและทรงผม</b> เพื่อบอกฐานะทางสังคม บ้านเกิด และอาชีพ",
+        speakTitle: "ฝึกออกเสียงคำศัพท์ประวัติศาสตร์อินคา",
+        speaking: [
+          { label: "Fact", text: "Inca clothing communicated messages about their society.", note: "เน้นเสียง communicated" },
+          { label: "Fact", text: "Song and dance were very important to the Inca.", note: "ออกเสียงชัดทุกคำ" }
+        ],
+        questions: [
+          { q: "1. (หน้า 101) When was the Inca empire active?", opts: ["1200 AD to 1533 AD", "1800 to 1900", "3000 BC"], ans: 0 },
+          { q: "2. (หน้า 101) What did the common Inca people wear?", opts: ["silk", "cotton or llama wool", "gold robes"], ans: 1 },
+          { q: "3. (หน้า 101) What were the Inca flutes called?", opts: ["Quenas and Siku", "Didgeridoo", "Bugles"], ans: 0 }
+        ]
+      },
+      "CC4": {
+        id: "M5-CC4",
+        badge: "Culture Corner 4 • International Museum",
+        title: "Spy Museum",
+        desc: "พิพิธภัณฑ์สายลับนานาชาติในกรุงวอชิงตัน ดี.ซี.",
+        banner: "https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านบทความ 'The SPY within US' ได้ที่หนังสือเรียน หน้า 102",
+        readingTitle: "International Spy Museum (สรุปย่อ)",
+        readingEn: "At the International Spy Museum in Washington, D.C., visitors adopt a cover identity, solve secret coded messages, and see exhibits about real spies, missions, and tools. Exhibitions include the School for Spies and the Secret History of History. The store sells button cameras and listening devices.",
+        readingTh: "ที่พิพิธภัณฑ์สายลับนานาชาติในวอชิงตัน ดี.ซี. ผู้เข้าชมจะได้สวมบทบาทปลอมตัว แก้รหัสลับ และชมนิทรรศการเรื่องสายลับจริง เช่น โรงเรียนสายลับ และประวัติศาสตร์ลับของการจารกรรม รวมถึงร้านขายกล้องกระดุมและเครื่องดักฟัง",
+        vocab: [
+          { icon: "🕵️", word: "spy", th: "สายลับ", ex: "Are you interested in real spies?" },
+          { icon: "🎭", word: "adopt a cover", th: "สวมรอยปลอมตัว", ex: "You pretend to be someone else." },
+          { icon: "📷", word: "button camera", th: "กล้องซ่อนในกระดุม", ex: "The store sells button cameras." },
+          { icon: "🎧", word: "listening device", th: "เครื่องดักฟัง", ex: "Spies use listening devices on missions." }
+        ],
+        tip: "<b>Secret Code Tip:</b> ลองถอดรหัสในหน้า 102 ด้วยตาราง A–Z ตัวเลขได้เลยค่ะ!",
+        speakTitle: "ฝึกออกเสียงคำศัพท์สายลับ",
+        speaking: [
+          { label: "Spy", text: "You can solve secret coded messages.", note: "เน้นคำว่า secret coded" },
+          { label: "Spy", text: "Visit the International Spy Museum in Washington D.C.", note: "ออกเสียงชัดเจน" }
+        ],
+        questions: [
+          { q: "1. (หน้า 102) Where is the International Spy Museum located?", opts: ["London", "Washington, D.C.", "New York"], ans: 1 },
+          { q: "2. (หน้า 102) What does 'adopt a cover' mean?", opts: ["buy a book", "pretend to be someone else", "hide outside"], ans: 1 },
+          { q: "3. (หน้า 102) What can you buy at the Museum Store?", opts: ["button cameras and listening devices", "real planes", "ancient coins"], ans: 0 }
+        ]
+      },
+      "CU4": {
+        id: "M5-CU4",
+        badge: "Curricular Cut 4 • PSHE",
+        title: "Neighbourhood Watch",
+        desc: "โครงการอาสาสมัครเฝ้าระวังความปลอดภัยในชุมชน",
+        banner: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านบทความ 'Neighbourhood Watch' ได้ที่หนังสือเรียน หน้า 103",
+        readingTitle: "Neighbourhood Watch (สรุปย่อ)",
+        readingEn: "Neighbourhood Watch is a group of volunteers living in the same area who work with local law enforcement to keep their community safe. Created in 1972 by the National Sheriff's Association (and launched as USAonWatch in 2002), it helps reduce crime, build community pride, and increase security.",
+        readingTh: "โครงการ Neighbourhood Watch คือกลุ่มอาสาสมัครที่อาศัยอยู่ในละแวกเดียวกันและร่วมมือกับตำรวจท้องถิ่นเพื่อดูแลความปลอดภัย ก่อตั้งเมื่อปี 1972 และเปิดตัวในชื่อ USAonWatch เมื่อปี 2002 ช่วยลดอาชญากรรมและสร้างความสามัคคีในชุมชน",
+        vocab: [
+          { icon: "🙋", word: "volunteers", th: "อาสาสมัคร", ex: "It is a group of volunteers in the same area." },
+          { icon: "🛡️", word: "security", th: "ความปลอดภัย", ex: "Members feel a greater sense of security." },
+          { icon: "📉", word: "reduction in crime", th: "การลดลงของอาชญากรรม", ex: "One benefit is the reduction in crime." }
+        ],
+        tip: "<b>Fact Tip:</b> ก่อตั้งเมื่อ <b>1972</b> และเปิดตัว USAonWatch ในปี <b>2002</b>",
+        speakTitle: "ฝึกออกเสียงคำศัพท์ชุมชน",
+        speaking: [
+          { label: "Community", text: "Volunteers work together to keep neighbourhoods safe.", note: "เน้นเสียง volunteers" },
+          { label: "Community", text: "It helps build community pride and unity.", note: "เน้นคำว่า pride and unity" }
+        ],
+        questions: [
+          { q: "1. (หน้า 103) Who are in a Neighbourhood Watch group?", opts: ["paid guards only", "volunteers living in the same area", "tourists"], ans: 1 },
+          { q: "2. (หน้า 103) When was the National Neighbourhood Watch Programme created?", opts: ["1972", "2002", "2010"], ans: 0 },
+          { q: "3. (หน้า 103) Do members of Neighbourhood Watch get a salary?", opts: ["Yes", "No, they are volunteers", "Only on weekends"], ans: 1 }
+        ]
+      },
+      "EX1": {
+        id: "M5-EX1",
+        badge: "Extended Reading 1 • ASEAN Environment",
+        title: "Environment without Borders",
+        desc: "ปัญหามลพิษหมอกควันข้ามพรมแดนในอาเซียนและข้อตกลงความร่วมมือ",
+        banner: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านบทความ 'Environment without Borders' ได้ที่หนังสือเรียน หน้า 104",
+        readingTitle: "Environment without Borders (สรุปย่อ)",
+        readingEn: "Pollution is transboundary, crossing borders through water or air. In 2013, man-made fires to clear land in Indonesia caused severe haze that spread to Singapore and Malaysia, affecting health, business, and tourism. In response, Indonesia adopted the ASEAN Agreement on Transboundary Haze Pollution.",
+        readingTh: "มลพิษเป็นปัญหาข้ามพรมแดนที่เดินทางผ่านน้ำและอากาศ ในปี 2013 ไฟป่าจากการเผาเพื่อเคลียร์พื้นที่เกษตรในอินโดนีเซียก่อให้เกิดหมอกควันแผ่ไปยังสิงคโปร์และมาเลเซีย กระทบสุขภาพและธุรกิจ อินโดนีเซียจึงร่วมลงนามในข้อตกลงอาเซียนว่าด้วยมลพิษหมอกควันข้ามพรมแดน",
+        vocab: [
+          { icon: "🌫️", word: "haze", th: "หมอกควัน", ex: "The fires create haze, a form of air pollution." },
+          { icon: "🌐", word: "transboundary", th: "ข้ามพรมแดน", ex: "Pollution is transboundary." },
+          { icon: "🔥", word: "man-made", th: "ที่มนุษย์สร้างขึ้น", ex: "Man-made fires occurred to clear land." }
+        ],
+        tip: "<b>Reading Tip:</b> <b>peak</b> = จุดสูงสุด | <b>spread</b> = แพร่กระจาย",
+        speakTitle: "ฝึกออกเสียงคำศัพท์สิ่งแวดล้อมอาเซียน",
+        speaking: [
+          { label: "ASEAN", text: "Pollution is transboundary and crosses borders.", note: "ออกเสียง transBOUNdary" },
+          { label: "ASEAN", text: "The haze spreads to neighbouring countries.", note: "เน้นเสียง neighbouring" }
+        ],
+        questions: [
+          { q: "1. (หน้า 104) What does 'transboundary' mean?", opts: ["inside one city", "across borders", "under the sea"], ans: 1 },
+          { q: "2. (หน้า 104) In 2013, which countries were affected by haze from Indonesia?", opts: ["Singapore and Malaysia", "Japan and Korea", "Australia"], ans: 0 },
+          { q: "3. (หน้า 104) What is the goal of the ASEAN Agreement on Transboundary Haze Pollution?", opts: ["to promote trade", "to prevent and reduce haze", "to close airports"], ans: 1 }
+        ]
+      },
+      "EX2": {
+        id: "M5-EX2",
+        badge: "Extended Reading 2 • History & Literature",
+        title: "Ramayana",
+        desc: "มหากาพย์รามายณะ (รามเกียรติ์) กับรากฐานวัฒนธรรมร่วมในอาเซียน",
+        banner: "https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=1200&q=80",
+        bookPageNotice: "📖 อ่านบทความ 'History and Literature' ได้ที่หนังสือเรียน หน้า 105",
+        readingTitle: "Ramayana (สรุปย่อ)",
+        readingEn: "Ramayana is an ancient Indian epic written by Valmiki in Sanskrit. It spread across ASEAN countries such as Thailand (Ramakien), Cambodia (Reamker), Laos, Myanmar, Indonesia, and Malaysia. While each version has cultural differences—like the mermaid Suvannamaccha in the Thai and Khmer versions—it teaches human values and dharma through literature, murals, and Khon masked dances.",
+        readingTh: "รามายณะเป็นมหากาพย์อินเดียโบราณโดยฤาษีวาลมิกิ แพร่หลายทั่วอาเซียน เช่น รามเกียรติ์ในไทย และเรียมเกร์ในกัมพูชา แม้แต่ละฉบับจะมีรายละเอียดทางวัฒนธรรมต่างกันเล็กน้อย เช่น นางสุพรรณมัจฉา แต่ล้วนสอนคุณธรรมผ่านวรรณกรรม จิตรกรรมฝาผนัง และโขน",
+        vocab: [
+          { icon: "📜", word: "epic", th: "มหากาพย์", ex: "Ramayana is an Indian epic." },
+          { icon: "🎭", word: "masked dance", th: "การแสดงโขน/หน้ากาก", ex: "In Thailand it is famous through Khon masked dances." },
+          { icon: "🎨", word: "mural paintings", th: "จิตรกรรมฝาผนัง", ex: "There are mural paintings at the Emerald Buddha Temple." }
+        ],
+        tip: "<b>Literature Tip:</b> ในฉบับไทยเรียก <b>Ramakien</b> และในกัมพูชาเรียก <b>Reamker</b>",
+        speakTitle: "ฝึกออกเสียงคำศัพท์วรรณคดี",
+        speaking: [
+          { label: "Literature", text: "Ramayana teaches human values and dharma.", note: "เน้นเสียง human values" },
+          { label: "Literature", text: "It is famous through mural paintings and Khon.", note: "ออกเสียงชัดเจน" }
+        ],
+        questions: [
+          { q: "1. (หน้า 105) In which language was the original Ramayana written by Valmiki?", opts: ["Thai", "Sanskrit", "Khmer"], ans: 1 },
+          { q: "2. (หน้า 105) What is the Thai version of Ramayana called?", opts: ["Reamker", "Ramakien", "Suvannamaccha"], ans: 1 },
+          { q: "3. (หน้า 105) Which character appears in Ramakien and Reamker but NOT in Valmiki's version?", opts: ["Ravana", "Suvannamaccha (a mermaid)", "Hanuman"], ans: 1 }
+        ]
+      }
+    };
+    // ==================== Hybrid Sync: localStorage + Google Sheets (Sub_Progress) ====================
+    function buildSubProgressPayload() {
+      const audioObj = {};
+      Object.keys(unitAudioProgress).forEach(u => {
+        audioObj[u] = { reading: Boolean(unitAudioProgress[u].reading), vocab: Array.from(unitAudioProgress[u].vocab || []) };
+      });
+      return {
+        audio: audioObj,
+        visited: unitTabVisited,
+        listenBestScores: listenBestScores,
+        speakStatus: speakStatus,
+        speakAttempts: speakAttempts
+      };
+    }
+
+    function applySubProgressPayload(data) {
+      unitAudioProgress = {}; unitTabVisited = {}; listenBestScores = {}; speakStatus = {}; speakAttempts = {};
+      if (!data) return;
+      if (data.audio) {
+        Object.keys(data.audio).forEach(u => {
+          unitAudioProgress[u] = { reading: Boolean(data.audio[u].reading), vocab: new Set(data.audio[u].vocab || []) };
+        });
+      }
+      if (data.visited) unitTabVisited = data.visited;
+      if (data.listenBestScores) listenBestScores = data.listenBestScores;
+      if (data.speakStatus) speakStatus = data.speakStatus;
+      if (data.speakAttempts) speakAttempts = data.speakAttempts;
+    }
+
+    function saveLocalSubProgress() {
+      if (!currentStudent) return;
+      const payload = buildSubProgressPayload();
+      const key = `plabport_sub_${currentStudent.id}`;
+      try { localStorage.setItem(key, JSON.stringify(payload)); } catch (e) {}
+
+      // ซิงก์ขึ้น Google Sheets อัตโนมัติแบบเบื้องหลัง (หน่วง 1.5 วิ กันยิงถี่เกิน)
+      if (syncTimer) clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveSubProgress',
+            studentId: currentStudent.id,
+            subData: payload
+          })
+        }).catch(() => {});
+      }, 1500);
+    }
+
+    function loadLocalSubProgress() {
+      if (!currentStudent) return;
+      const raw = localStorage.getItem(`plabport_sub_${currentStudent.id}`);
+      if (!raw) { applySubProgressPayload(null); return; }
+      try { applySubProgressPayload(JSON.parse(raw)); } catch (e) { applySubProgressPayload(null); }
+    }
+
+    function getAudioState(u) { if (!unitAudioProgress[u]) unitAudioProgress[u] = { reading: false, vocab: new Set() }; return unitAudioProgress[u]; }
+    function isVocabReadDone(u) { const s = getAudioState(u); return s.reading && s.vocab.size >= lessons[u].vocab.length; }
+    function playReadingAudio() {
+      speakText(lessons[currentUnit].readingEn, 0.85);
+      getAudioState(currentUnit).reading = true; saveLocalSubProgress();
+      const btn = document.getElementById('reading-play-btn');
+      if (btn) { btn.className = "px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition"; btn.innerText = "✅ ฟังแล้ว (ฟังซ้ำ)"; }
+      updateVocabHintBanner(); updateUnitSubProgress();
+    }
+    function playVocabCard(idx) {
+      speakText(lessons[currentUnit].vocab[idx].word);
+      getAudioState(currentUnit).vocab.add(idx); saveLocalSubProgress();
+      const c = document.getElementById(`vcard-${currentUnit}-${idx}`), p = document.getElementById(`vpill-${currentUnit}-${idx}`);
+      if (c) c.className = "vocab-card cursor-pointer p-3.5 rounded-2xl border-2 border-emerald-400 bg-emerald-50/70 flex items-start gap-3";
+      if (p) { p.className = "text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300"; p.innerText = "✅ ฟังแล้ว"; }
+      updateVocabHintBanner(); updateUnitSubProgress();
+    }
+    function updateVocabHintBanner() {
+      const el = document.getElementById('vocab-audio-hint'); if (!el) return;
+      const s = getAudioState(currentUnit), t = lessons[currentUnit].vocab.length;
+      if (isVocabReadDone(currentUnit)) { el.className = "p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800"; el.innerText = `✅ เยี่ยมมาก! กดฟังบทอ่านและคำศัพท์ครบทั้ง ${t}/${t} คำแล้ว (ปลดล็อกจุด 📚 อ่าน เรียบร้อย)`; }
+      else { el.className = "p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs font-medium text-teal-900"; el.innerText = `🎧 เงื่อนไขผ่านขั้นตอนอ่าน: ${s.reading ? '✅ ฟังบทอ่านแล้ว' : '⬜ ยังไม่กดฟังบทอ่าน'} | ฟังคำศัพท์แล้ว ${s.vocab.size}/${t} คำ`; }
+    }
+
+    function showView(v) { isQuizActive = false; ['login','modules','lesson'].forEach(x => document.getElementById('view-'+x).classList.toggle('hidden', x !== v)); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function openModule(m) {
+      currentModule = m;
+      const list = UNIT_META.filter(u => u.mod === m);
+      currentUnit = list[0].key;
+      const titles = { "3": "Module 3: Moments in the Past", "4": "Module 4: Disasters & Mysteries", "extra": "Culture Corner, Curricular & Extended Reading" };
+      document.getElementById('lesson-module-title').innerText = titles[m] || "Plab-port M.5 Core";
+      renderUnitTabs(); switchUnit(currentUnit); showView('lesson');
+    }
+    function logoutStudent() { currentStudent = null; studentProgress = {}; unitTabVisited = {}; unitAudioProgress = {}; listenBestScores = {}; speakStatus = {}; speakAttempts = {}; document.getElementById('sid-input').value = ''; document.getElementById('login-error').classList.add('hidden'); showView('login'); }
+
+    // ==================== API: เชื่อมต่อกับ Google Apps Script (ล็อกอินจบในรอบเดียว) ====================
+    async function loginStudent() {
+      const sid = document.getElementById('sid-input').value.trim(), errEl = document.getElementById('login-error'), btn = document.getElementById('login-btn');
+      if (!sid) { errEl.innerText = 'กรุณากรอกรหัสประจำตัวนักเรียนก่อนค่ะ'; errEl.classList.remove('hidden'); return; }
+      errEl.classList.add('hidden'); btn.disabled = true; btn.innerText = 'กำลังตรวจสอบ Passport...';
+      const resetBtn = () => { btn.disabled = false; btn.innerText = '🛂 สแกน Passport & เข้าสู่ระบบ'; };
+      try {
+        const res = await fetch(`${API_URL}?action=login&sid=${encodeURIComponent(sid)}`);
+        const data = await res.json();
+        const student = data.student;
+        if (!student) { resetBtn(); errEl.innerText = 'ไม่พบรหัสนักเรียนนี้ในรายชื่อปกติของเทอม 2/2569 ค่ะ'; errEl.classList.remove('hidden'); return; }
+        if (student.blocked) { resetBtn(); errEl.innerText = `🔒 รายวิชานี้เปิดให้เฉพาะนักเรียนชั้น ม.5 เท่านั้นค่ะ (รหัสของคุณอยู่ห้อง ${student.className})`; errEl.classList.remove('hidden'); return; }
+
+        currentStudent = student;
+        studentProgress = data.progress || {};
+        if (data.subProgress) {
+          applySubProgressPayload(data.subProgress);
+          try { localStorage.setItem(`plabport_sub_${student.id}`, JSON.stringify(data.subProgress)); } catch (e) {}
+        } else {
+          applySubProgressPayload(null);
+          try { localStorage.removeItem(`plabport_sub_${student.id}`); } catch (e) {}
+        }
+        resetBtn(); updateStudentUI(); showView('modules');
+      } catch (err) {
+        resetBtn(); errEl.innerText = 'เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + err.message; errEl.classList.remove('hidden');
+      }
+    }
+
+    function isUnitCompleted(u) { return Boolean(studentProgress[lessons[u].id]); }
+    function hasUnitSpeakPassed(u) {
+      if (studentProgress[lessons[u].id + '-SPEAK']) return true;
+      const items = (lessons[u] && lessons[u].speaking) ? lessons[u].speaking : [];
+      return items.some((_, i) => (speakAttempts[u + '_' + i] || 0) > 0);
+    }
+    function getUnitStatusBadge(u) {
+      if (isUnitCompleted(u)) return { text: '✅ ผ่านแล้ว', cls: 'bg-emerald-100 text-emerald-700 border-emerald-200' };
+      if (hasUnitSpeakPassed(u)) return { text: '⏳ ฝึกพูดแล้ว', cls: 'bg-amber-100 text-amber-700 border-amber-200' };
+      return { text: '⚪ ยังไม่เริ่ม', cls: 'bg-slate-100 text-slate-500 border-slate-200' };
+    }
+    function updateUnitSubProgress() {
+      if (!unitTabVisited[currentUnit]) unitTabVisited[currentUnit] = { listen: false };
+      const vDone = isVocabReadDone(currentUnit), lDone = Boolean(unitTabVisited[currentUnit].listen), sDone = hasUnitSpeakPassed(currentUnit), qDone = isUnitCompleted(currentUnit);
+      const cnt = [vDone, lDone, sDone, qDone].filter(Boolean).length, pct = Math.round((cnt / 4) * 100);
+      const bar = document.getElementById('unit-sub-progress-bar'), lbl = document.getElementById('unit-sub-progress-label');
+      if (bar) bar.style.width = pct + '%'; if (lbl) lbl.innerText = `ความคืบหน้า Unit ${currentUnit}: ${cnt}/4 ขั้นตอน (${pct}%)`;
+      const setDot = (id, d) => { const el = document.getElementById(id); if (el) el.className = d ? 'px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-700 font-bold' : 'px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-400'; };
+      setDot('dot-vocab', vDone); setDot('dot-listen', lDone); setDot('dot-speak', sDone); setDot('dot-quiz', qDone);
+    }
+    function updateStudentUI() {
+      if (!currentStudent) return;
+      const info = `${currentStudent.id} • ${currentStudent.name} (${currentStudent.className})`;
+      document.getElementById('hub-student-info').innerText = info;
+      document.getElementById('lesson-student-badge').innerText = `👤 ${info}`;
+      const all = UNIT_META.length, done = UNIT_META.filter(u => isUnitCompleted(u.key)).length, pctAll = Math.round((done / all) * 100);
+      const m3 = UNIT_META.filter(u => u.mod === "3"), m4 = UNIT_META.filter(u => u.mod === "4"), mx = UNIT_META.filter(u => u.mod === "extra");
+      const d3 = m3.filter(u => isUnitCompleted(u.key)).length, d4 = m4.filter(u => isUnitCompleted(u.key)).length, dx = mx.filter(u => isUnitCompleted(u.key)).length;
+      const p3 = Math.round((d3 / m3.length) * 100), p4 = Math.round((d4 / m4.length) * 100), px = Math.round((dx / mx.length) * 100);
+      document.getElementById('hub-overall-badge').innerText = `ความคืบหน้าโดยรวม ${done} / ${all} บท (${pctAll}%)`;
+      document.getElementById('hub-overall-bar').style.width = pctAll + '%';
+      document.getElementById('mod3-progress-text').innerText = `${d3}/${m3.length} บท (${p3}%)`;
+      document.getElementById('mod3-progress-bar').style.width = p3 + '%';
+      document.getElementById('mod4-progress-text').innerText = `${d4}/${m4.length} บท (${p4}%)`;
+      document.getElementById('mod4-progress-bar').style.width = p4 + '%';
+      const mxt = document.getElementById('modextra-progress-text'), mxb = document.getElementById('modextra-progress-bar');
+      if (mxt) mxt.innerText = `${dx}/${mx.length} บท (${px}%)`;
+      if (mxb) mxb.style.width = px + '%';
+      document.getElementById('top-overall-text').innerText = `${done}/${all} บท (${pctAll}%)`;
+      document.getElementById('top-overall-bar').style.width = pctAll + '%';
+      renderUnitTabs(); updateUnitSubProgress();
+    }
+    function renderUnitTabs() {
+      let html = '';
+      UNIT_META.filter(u => u.mod === currentModule).forEach(u => {
+        const st = getUnitStatusBadge(u.key);
+        html += `<button onclick="switchUnit('${u.key}')" id="tab-${u.key}" class="unit-tab ${u.key===currentUnit?'active':''} px-3.5 py-2 rounded-xl border border-teal-200 bg-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition"><span>${u.icon} ${u.label}</span><span class="unit-status-pill text-[10px] font-bold px-2 py-0.5 rounded-full border ${st.cls}">${st.text}</span></button>`;
+      });
+      document.getElementById('unit-tabs-container').innerHTML = html;
+    }
+
+    function speakText(text, rate = 0.88) { if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate; window.speechSynthesis.speak(u); } }
+    function toggleThaiTranslation() { document.getElementById('reading-th-box').classList.toggle('hidden'); }
+    function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+    function switchSubTab(tab) {
+      isQuizActive = (tab === 'quiz');
+      if (tab === 'quiz') { tabSwitchCount = 0; const c = document.getElementById('cheat-counter-badge'); if (c) { c.innerText = `🛡️ ระบบกันสลับแท็บทำงานอยู่ (0 ครั้ง)`; c.className = "text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200"; } }
+      ['vocab','listen','speak','quiz'].forEach(t => { document.getElementById('sub-'+t).classList.toggle('active', t === tab); document.getElementById('sub-content-'+t).classList.toggle('hidden', t !== tab); });
+      if (!unitTabVisited[currentUnit]) unitTabVisited[currentUnit] = { listen: false };
+      if (tab === 'listen') startListenGame();
+      if (tab === 'speak') renderSpeakTab();
+      updateUnitSubProgress();
+    }
+
+    function startListenGame() { listenPool = shuffle(lessons[currentUnit].vocab); listenIndex = 0; listenScore = 0; renderListenQuestion(); }
+    function renderListenQuestion() {
+      const box = document.getElementById('sub-content-listen');
+      if (listenIndex >= listenPool.length) {
+        if (!unitTabVisited[currentUnit]) unitTabVisited[currentUnit] = { listen: false };
+        unitTabVisited[currentUnit].listen = true;
+        if (!listenBestScores[currentUnit] || listenScore > listenBestScores[currentUnit]) {
+          listenBestScores[currentUnit] = listenScore;
+        }
+        saveLocalSubProgress(); updateUnitSubProgress();
+        box.innerHTML = `<div class="text-center py-6 space-y-4"><div class="text-5xl">🎧🏆</div><h3 class="text-xl font-bold text-teal-900">จบด่านฟังคำศัพท์แล้ว!</h3><p class="text-sm text-slate-600">รอบนี้ได้ <b class="text-emerald-600 text-lg">${listenScore} / ${listenPool.length}</b> (ดีที่สุด ${listenBestScores[currentUnit]} / ${listenPool.length})</p><p class="text-xs font-semibold text-emerald-700">✅ ปลดล็อกจุด 🎧 ฟัง เรียบร้อยแล้ว</p><div class="flex flex-wrap justify-center gap-2 pt-2"><button onclick="startListenGame()" class="px-5 py-2.5 rounded-xl bg-teal-100 hover:bg-teal-200 text-teal-800 text-sm font-semibold transition">🔄 เล่นอีกรอบ</button><button onclick="switchSubTab('speak')" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow transition">ไปฝึกพูด →</button></div></div>`;
+        return;
+      }
+      listenAnswered = false;
+      const target = listenPool[listenIndex];
+      const opts = shuffle([target, ...shuffle(lessons[currentUnit].vocab.filter(v => v.word !== target.word)).slice(0, 3)]);
+      let html = `<div class="flex items-center justify-between text-xs font-semibold text-slate-500"><span>ข้อที่ ${listenIndex + 1} / ${listenPool.length}</span><span class="text-emerald-600">คะแนน: ${listenScore}</span></div><div class="text-center py-5 rounded-2xl bg-teal-50 border border-teal-100 space-y-3"><div class="text-sm text-teal-800 font-medium">กดฟังเสียงแล้วเลือกคำศัพท์ที่ได้ยิน</div><button onclick="speakText('${target.word.replace(/'/g, "\\'")}')" class="listen-btn inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-base shadow-lg">🔊 กดฟังเสียง (Listen)</button></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="listen-opts">`;
+      opts.forEach(o => { html += `<button onclick="checkListenChoice(this, '${o.word.replace(/'/g, "\\'")}', '${target.word.replace(/'/g, "\\'")}')" class="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-400 text-left flex items-center gap-3 transition"><span class="text-2xl">${o.icon}</span><div><div class="font-bold text-slate-800 text-base">${o.word}</div><div class="text-xs text-slate-500">${o.th}</div></div></button>`; });
+      box.innerHTML = html + `</div><div id="listen-feedback" class="text-center text-sm font-semibold min-h-[24px]"></div>`;
+    }
+    function checkListenChoice(btn, chosen, correct) {
+      if (listenAnswered) return; listenAnswered = true;
+      const fb = document.getElementById('listen-feedback');
+      document.querySelectorAll('#listen-opts button').forEach(b => b.disabled = true);
+      if (chosen === correct) { listenScore++; btn.classList.replace('border-slate-200','border-emerald-500'); btn.classList.replace('bg-white','bg-emerald-50'); fb.className = "text-center text-sm font-semibold text-emerald-700"; fb.innerText = "✨ ถูกต้องเลย!"; }
+      else { btn.classList.replace('border-slate-200','border-rose-500'); btn.classList.replace('bg-white','bg-rose-50'); fb.className = "text-center text-sm font-semibold text-rose-600"; fb.innerText = `ยังไม่ถูกค่ะ คำที่ได้ยินคือ "${correct}"`; }
+      setTimeout(() => { listenIndex++; renderListenQuestion(); }, 1100);
+    }
+
+    // ==================== ฝึกพูด: จำกัด 3 รอบ/ประโยค + คิด % เฉลี่ย ====================
+    function getSpeakAveragePct(u) {
+      const items = (lessons[u] && lessons[u].speaking) ? lessons[u].speaking : [];
+      if (!items.length) return 0;
+      let sum = 0;
+      items.forEach((_, i) => { sum += (speakStatus[u + '_' + i] || 0); });
+      return Math.round(sum / items.length);
+    }
+
+    function updateSpeakProgressBar() {
+      const items = lessons[currentUnit].speaking || [], total = items.length;
+      const avgPct = getSpeakAveragePct(currentUnit);
+      const bar = document.getElementById('speak-progress-bar'), lbl = document.getElementById('speak-progress-text'), badge = document.getElementById('speak-master-badge');
+      if (bar) bar.style.width = avgPct + '%';
+      if (lbl) lbl.innerText = `คะแนนพูดเฉลี่ย: ${avgPct}% (จาก ${total} ประโยค)`;
+      if (badge) {
+        const hasAnyAttempt = items.some((_, i) => (speakAttempts[currentUnit + '_' + i] || 0) > 0);
+        badge.classList.toggle('hidden', !hasAnyAttempt);
+      }
+    }
+
+    async function submitSpeakProgress() {
+      if (!currentStudent) return;
+      const avgPct = getSpeakAveragePct(currentUnit);
+      const scoreStr = `พูดเฉลี่ย ${avgPct}%`, lid = lessons[currentUnit].id + '-SPEAK';
+      try {
+        const qs = new URLSearchParams({
+          action: 'saveProgress',
+          studentId: currentStudent.id,
+          studentName: currentStudent.name,
+          className: currentStudent.className,
+          lessonId: lid,
+          scoreText: scoreStr
+        }).toString();
+        const response = await fetch(`${API_URL}?${qs}`);
+        const res = await response.json();
+        if (!res.ok) { alert(res.message); return; }
+        studentProgress[lid] = "Completed (" + scoreStr + ")"; updateStudentUI(); alert(res.message);
+      } catch (err) { alert('บันทึกไม่สำเร็จ: ' + err.message); }
+    }
+
+    function renderSpeakTab() {
+      const l = lessons[currentUnit], items = l.speaking || [];
+      let html = `<div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100 space-y-2.5">
+        <div class="text-sm font-bold text-indigo-900">🎤 ${l.speakTitle || 'ฝึกพูดออกเสียง'}</div>
+        <div class="flex items-center justify-between text-xs font-semibold text-indigo-800">
+          <span>🎯 พูดได้สูงสุด 3 รอบ / ประโยค (คิด % ที่ดีที่สุด)</span>
+          <span id="speak-progress-text">คะแนนพูดเฉลี่ย: 0%</span>
+        </div>
+        <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-indigo-100">
+          <div id="speak-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div id="speak-master-badge" class="hidden pt-1 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold text-emerald-700">📌 พร้อมบันทึกคะแนนพูดเฉลี่ยแล้ว</span>
+          <button onclick="submitSpeakProgress()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow">STAMP คะแนนฝึกพูด</button>
+        </div>
+      </div><div class="space-y-4">`;
+      items.forEach((it, i) => {
+        const s = it.text.replace(/'/g, "\\'"), k = currentUnit + '_' + i;
+        const best = speakStatus[k] || 0, used = speakAttempts[k] || 0, left = Math.max(0, 3 - used), locked = left <= 0;
+        html += `<div class="p-4 rounded-2xl bg-white border ${best >= 80 ? 'border-emerald-400' : 'border-slate-200'} shadow-sm space-y-3" id="speak-card-${i}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-100 text-teal-800">${i+1}. ${it.label}</span>
+            <span id="speak-badge-${i}" class="text-[11px] font-bold px-2 py-0.5 rounded-full ${best > 0 ? (best >= 80 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700') : 'bg-slate-100 text-slate-500'}">${best > 0 ? `ดีที่สุด ${best}% (${used}/3 รอบ)` : `รอฝึกพูด (0/3 รอบ)`}</span>
+          </div>
+          <div class="text-lg font-bold text-slate-800">"${it.text}"</div>
+          <div class="text-[11px] text-slate-500">คำแนะนำ: ${it.note}</div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="speakText('${s}', 0.85)" class="px-4 py-2 rounded-xl bg-teal-100 hover:bg-teal-200 text-teal-800 text-xs font-semibold transition">🔊 ฟังต้นแบบ</button>
+            <button id="mic-btn-${i}" onclick="startSpeechCheck(${i}, '${s}')" ${locked ? 'disabled' : ''} class="px-4 py-2 rounded-xl ${locked ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'bg-rose-600 hover:bg-rose-700 text-white'} text-xs font-semibold transition">${locked ? '🔒 ครบ 3 รอบแล้ว' : `🎤 พูดตาม (เหลือ ${left} รอบ)`}</button>
+          </div>
+          <div id="speak-res-${i}" class="text-xs text-slate-600 min-h-[20px]"></div>
+        </div>`;
+      });
+      document.getElementById('sub-content-speak').innerHTML = html + `</div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="text-sm font-bold text-slate-700">🔴 อัดเสียงฟังเทียบตัวเอง (ไม่เปลืองพื้นที่ Drive)</div>
+          <div class="flex flex-wrap gap-2">
+            <button id="rec-start" onclick="startSelfRecord()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">● เริ่มอัดเสียง</button>
+            <button id="rec-stop" onclick="stopSelfRecord()" disabled class="px-4 py-2 rounded-xl bg-slate-300 text-slate-600 text-xs font-semibold">■ หยุดอัด</button>
+          </div>
+          <audio id="self-audio" controls class="w-full hidden h-10"></audio>
+        </div>
+        <button onclick="switchSubTab('quiz')" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">พร้อมแล้ว! ไปทำแบบทดสอบ →</button>`;
+      updateSpeakProgressBar();
+    }
+
+    function startSpeechCheck(idx, targetText) {
+      const k = currentUnit + '_' + idx;
+      const used = speakAttempts[k] || 0;
+      if (used >= 3) { alert('ใช้สิทธิ์พูดครบ 3 รอบสำหรับประโยคนี้แล้วค่ะ'); return; }
+
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const resEl = document.getElementById('speak-res-' + idx), btn = document.getElementById('mic-btn-' + idx), card = document.getElementById('speak-card-' + idx), badge = document.getElementById('speak-badge-' + idx);
+      if (!SR) { resEl.innerHTML = `<span class="text-amber-700">เบราว์เซอร์นี้ไม่รองรับการตรวจเสียงอัตโนมัติ แนะนำให้เปิดบน Google Chrome ค่ะ</span>`; return; }
+
+      const r = new SR(); r.lang = 'en-US'; r.interimResults = false;
+      btn.classList.add('pulse-mic'); btn.innerText = 'กำลังฟัง...'; resEl.innerText = 'พูดได้เลยค่ะ...';
+      r.onresult = e => {
+        speakAttempts[k] = (speakAttempts[k] || 0) + 1;
+        const newUsed = speakAttempts[k], left = Math.max(0, 3 - newUsed);
+        const sp = e.results[0][0].transcript, cl = s => s.toLowerCase().replace(/[^a-z0-9\s]/g,'').trim().split(/\s+/).filter(Boolean);
+        const tw = cl(targetText), sw = cl(sp), pct = Math.round((tw.filter(w => sw.includes(w)).length / tw.length) * 100);
+        if (!speakStatus[k] || pct > speakStatus[k]) speakStatus[k] = pct;
+        const best = speakStatus[k];
+        saveLocalSubProgress();
+
+        if (best >= 80) {
+          card.classList.replace('border-slate-200','border-emerald-400');
+          badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
+        } else {
+          badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700";
+        }
+        badge.innerText = `ดีที่สุด ${best}% (${newUsed}/3 รอบ)`;
+        resEl.innerHTML = `รอบที่ ${newUsed}/3 คุณพูดว่า: <b>"${sp}"</b> — รอบนี้ได้ <b>${pct}%</b> (สูงสุด ${best}%)`;
+
+        if (left <= 0) {
+          btn.disabled = true;
+          btn.className = "px-4 py-2 rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed text-xs font-semibold transition";
+          btn.innerText = '🔒 ครบ 3 รอบแล้ว';
+        } else {
+          btn.innerText = `🎤 พูดตาม (เหลือ ${left} รอบ)`;
+        }
+        updateSpeakProgressBar();
+        updateUnitSubProgress();
+      };
+      r.onerror = (e) => {
+        resEl.innerHTML = `<span class="text-rose-600">Error: ${e.error} (รอบนี้ไม่ถูกหักสิทธิ์ค่ะ ลองกดใหม่นะคะ)</span>`;
+      };
+      r.onend = () => {
+        btn.classList.remove('pulse-mic');
+        const leftNow = Math.max(0, 3 - (speakAttempts[k] || 0));
+        if (leftNow > 0) btn.innerText = `🎤 พูดตาม (เหลือ ${leftNow} รอบ)`;
+      };
+      r.start();
+    }
+
+    async function startSelfRecord() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); audioChunks = []; mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = () => { const a = document.getElementById('self-audio'); a.src = URL.createObjectURL(new Blob(audioChunks, { type: 'audio/webm' })); a.classList.remove('hidden'); };
+        mediaRecorder.start(); document.getElementById('rec-start').disabled = true; document.getElementById('rec-stop').disabled = false; document.getElementById('rec-stop').className = "px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold";
+      } catch (err) { alert('ไม่สามารถเข้าถึงไมโครโฟนได้ กรุณากดอนุญาตสิทธิ์ไมโครโฟนบนเบราว์เซอร์ค่ะ'); }
+    }
+    function stopSelfRecord() { if (mediaRecorder && mediaRecorder.state !== 'inactive') { mediaRecorder.stop(); document.getElementById('rec-start').disabled = false; document.getElementById('rec-stop').disabled = true; document.getElementById('rec-stop').className = "px-4 py-2 rounded-xl bg-slate-300 text-slate-600 text-xs font-semibold"; } }
+
+    function switchUnit(u) {
+      currentUnit = lessons[u] ? u : "3.1"; renderUnitTabs();
+      document.getElementById('result-box').classList.add('hidden'); document.getElementById('save-msg').innerText = '';
+      const l = lessons[currentUnit], st = getUnitStatusBadge(currentUnit), as = getAudioState(currentUnit);
+      document.getElementById('banner-img').src = l.banner; document.getElementById('banner-badge').innerText = l.badge; document.getElementById('banner-unit-status').innerText = st.text; document.getElementById('banner-title').innerText = `Unit ${currentUnit}: ${l.title}`; document.getElementById('banner-desc').innerText = l.desc;
+      let vHtml = `<div id="vocab-audio-hint"></div><div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-900 leading-relaxed">${l.tip}</div><div class="p-4 rounded-2xl bg-teal-50 border border-teal-200 space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-bold text-teal-900">📖 บทอ่าน: ${l.readingTitle}</h3><div class="flex gap-1.5"><button id="reading-play-btn" onclick="playReadingAudio()" class="px-3 py-1 rounded-full ${as.reading?'bg-emerald-600 hover:bg-emerald-700':'bg-teal-600 hover:bg-teal-700'} text-white text-[11px] font-semibold transition">${as.reading?'✅ ฟังแล้ว (ฟังซ้ำ)':'🔊 ฟังทั้งเรื่อง'}</button><button onclick="toggleThaiTranslation()" class="px-3 py-1 rounded-full bg-white border border-teal-200 text-teal-800 text-[11px] font-semibold">แปลไทย</button></div></div><p class="text-sm text-slate-800 leading-relaxed">${l.readingEn}</p><div id="reading-th-box" class="hidden p-3 rounded-xl bg-white/80 text-xs text-slate-600 leading-relaxed border border-teal-100">${l.readingTh}</div></div><div><h3 class="text-sm font-bold text-slate-700 mb-3">🔊 กดที่การ์ดเพื่อฟังเสียงคำศัพท์ (Key Vocabulary)</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">`;
+      l.vocab.forEach((v, i) => { const d = as.vocab.has(i); vHtml += `<div id="vcard-${currentUnit}-${i}" onclick="playVocabCard(${i})" class="vocab-card cursor-pointer p-3.5 rounded-2xl ${d?'border-2 border-emerald-400 bg-emerald-50/70':'border border-teal-100 bg-teal-50/50'} flex items-start gap-3"><div class="text-3xl leading-none bg-white p-2 rounded-xl shadow-sm">${v.icon}</div><div class="flex-1 min-w-0"><div class="flex items-center justify-between gap-1"><span class="font-bold text-teal-900 text-base">${v.word}</span><span id="vpill-${currentUnit}-${i}" class="text-[11px] ${d?'font-bold text-emerald-700 bg-emerald-100 border-emerald-300':'text-teal-600 bg-white border-teal-100'} px-2 py-0.5 rounded-full border">${d?'✅ ฟังแล้ว':'🔊 ฟัง'}</span></div><div class="text-xs font-medium text-teal-700 mb-1">${v.th}</div><div class="text-[11px] text-slate-500 leading-snug">${v.ex}</div></div></div>`; });
+      document.getElementById('sub-content-vocab').innerHTML = vHtml + `</div></div><button onclick="switchSubTab('listen')" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">🎧 ไปฝึกฟังเสียงแล้วกดคำศัพท์ →</button>`;
+      updateVocabHintBanner();
+
+      let qHtml = `<div class="flex flex-wrap items-center justify-between gap-2 mb-1"><span class="text-xs text-slate-500">🚫 ปิดการก็อปปี้ข้อความและคลิกขวาในหน้านี้</span><span id="cheat-counter-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">🛡️ ระบบกันสลับแท็บทำงานอยู่ (0 ครั้ง)</span></div><div class="p-4 sm:p-5 rounded-2xl bg-amber-100 border-2 border-amber-400 text-amber-950 shadow-sm flex items-center gap-3"><div class="text-3xl sm:text-4xl">📚</div><div class="text-base sm:text-lg font-bold leading-snug">${l.bookPageNotice}</div></div><div class="space-y-4">`;
+      l.questions.forEach((it, i) => { qHtml += `<div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80"><div class="font-semibold text-sm text-slate-800 mb-2.5">${it.q}</div><div class="space-y-2">`; it.opts.forEach((o, oi) => { qHtml += `<label class="opt-card flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-white text-sm cursor-pointer transition"><input type="radio" name="q${i}" value="${oi}" class="accent-teal-600 w-4 h-4"><span>${o}</span></label>`; }); qHtml += `</div></div>`; });
+      document.getElementById('sub-content-quiz').innerHTML = qHtml + `</div><button onclick="checkAnswers()" class="w-full mt-2 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow-md transition">ตรวจคำตอบ</button>`;
+      switchSubTab('vocab');
+    }
+    function checkAnswers() {
+      const l = lessons[currentUnit]; let sc = 0; l.questions.forEach((it, i) => { const p = document.querySelector(`input[name="q${i}"]:checked`); if (p && Number(p.value) === it.ans) sc++; });
+      lastScoreStr = `${sc}/${l.questions.length}`; document.getElementById('score-text').innerText = `ได้คะแนน ${lastScoreStr} (Unit ${currentUnit}: ${l.title})`;
+      const cs = document.getElementById('cheat-status-text');
+      if (tabSwitchCount > 0) { cs.className = "text-xs font-semibold text-rose-600"; cs.innerText = `⚠️ พบการสลับแท็บ/ออกนอกจอ ${tabSwitchCount} ครั้ง (จะถูกบันทึกส่งให้คุณครูด้วย)`; }
+      else { cs.className = "text-xs font-semibold text-emerald-700"; cs.innerText = `✅ ปกติ ไม่มีการออกนอกหน้าจอระหว่างทำแบบทดสอบ`; }
+      document.getElementById('result-box').classList.remove('hidden'); document.getElementById('save-msg').innerText = ''; document.getElementById('result-box').scrollIntoView({ behavior: 'smooth' });
+    }
+    async function submitProgress() {
+      if (!currentStudent) return;
+      const btn = document.getElementById('save-btn'); btn.disabled = true; btn.innerText = 'กำลังบันทึก...';
+      const lid = lessons[currentUnit].id;
+      const lObj = lessons[currentUnit];
+      const readTxt = isVocabReadDone(currentUnit) ? "อ่านครบ" : "ยังไม่ครบ";
+      const listenBest = listenBestScores[currentUnit] || 0;
+      const listenTxt = `ฟัง ${listenBest}/${lObj.vocab.length}`;
+      const speakTxt = `พูดเฉลี่ย ${getSpeakAveragePct(currentUnit)}%`;
+      const antiCheatTxt = tabSwitchCount > 0 ? `ออกนอกจอ ${tabSwitchCount} ครั้ง` : `ปกติ`;
+      const log = `${readTxt} | ${listenTxt} | ${speakTxt} | ควิซ ${lastScoreStr} | ${antiCheatTxt}`;
+      try {
+        const qs = new URLSearchParams({
+          action: 'saveProgress',
+          studentId: currentStudent.id,
+          studentName: currentStudent.name,
+          className: currentStudent.className,
+          lessonId: lid,
+          scoreText: log
+        }).toString();
+        const response = await fetch(`${API_URL}?${qs}`);
+        const res = await response.json();
+        btn.disabled = false; btn.innerText = 'STAMP & บันทึกผลการเรียนลง Plab-port';
+        document.getElementById('save-msg').innerText = res.message;
+
+        if (res.ok) {
+          isQuizActive = false;
+          const c = document.getElementById('cheat-counter-badge');
+          if (c) {
+            c.innerText = `✅ ส่งคำตอบเรียบร้อยแล้ว`;
+            c.className = "text-xs font-semibold px-3 py-1 rounded-full bg-teal-100 text-teal-700 border border-teal-200";
+          }
+
+          studentProgress[lid] = "Completed (" + log + ")";
+          updateStudentUI();
+          document.getElementById('banner-unit-status').innerText = getUnitStatusBadge(currentUnit).text;
+
+          const curIdx = UNIT_META.findIndex(u => u.key === currentUnit);
+          const nextUnit = (curIdx >= 0 && curIdx < UNIT_META.length - 1) ? UNIT_META[curIdx + 1] : null;
+          let navHtml = `<div class="pt-3 flex flex-wrap justify-center gap-2">`;
+          if (nextUnit) {
+            navHtml += `<button onclick="openModule('${nextUnit.mod}'); switchUnit('${nextUnit.key}');" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow transition">ไปบทถัดไป: ${nextUnit.label} →</button>`;
+          }
+          navHtml += `<button onclick="showView('modules')" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">🏠 กลับหน้าเลือก Module</button></div>`;
+          document.getElementById('save-msg').innerHTML += navHtml;
+        }
+      } catch (err) {
+        btn.disabled = false; btn.innerText = 'STAMP & บันทึกผลการเรียนลง Plab-port';
+        document.getElementById('save-msg').innerText = 'บันทึกไม่สำเร็จ: ' + err.message;
+      }
+    }
+
+    window.onload = function() {
+      currentUnit = lessons[INITIAL_UNIT] ? INITIAL_UNIT : "3.1";
+      currentModule = currentUnit.startsWith("4.") ? "4" : (["CC","CU","EX"].some(p => currentUnit.startsWith(p)) ? "extra" : "3");
+      if (INITIAL_SID) {
+        document.getElementById('sid-input').value = INITIAL_SID;
+        loginStudent();
+      } else {
+        showView('login');
+      }
+    };
+  </script>
+</body>
+</html>
