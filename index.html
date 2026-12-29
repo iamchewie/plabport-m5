@@ -3,181 +3,130 @@
 <head>
   <base target="_top">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Plab-port M.5 Core (อ32102)</title>
   <link rel="icon" type="image/png" href="logo.png">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Prompt', sans-serif; background: #f0fdfa; }
-    .header-grad { background: linear-gradient(135deg, #134e4a 0%, #0d9488 60%, #2dd4bf 100%); }
-    .unit-tab.active { background: #0d9488; color: #ffffff; border-color: #0f766e; box-shadow: 0 4px 12px rgba(13,148,136,0.25); }
+    body { font-family: 'Nunito', 'IBM Plex Sans Thai', sans-serif; background: #f0f9ff; }
+    .header-grad { background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 60%, #38bdf8 100%); }
+    .unit-tab.active { background: #0284c7; color: #ffffff; border-color: #0369a1; box-shadow: 0 4px 12px rgba(2,132,199,0.25); }
     .unit-tab.active .unit-status-pill { background: rgba(255,255,255,0.22); color: #ffffff; border-color: rgba(255,255,255,0.35); }
-    .card { background: #ffffff; border-radius: 1.5rem; box-shadow: 0 8px 24px rgba(15, 118, 110, 0.07); }
-    .sub-tab.active { background: #ccfbf1; color: #0f766e; border-bottom: 3px solid #0d9488; }
-    .opt-card:has(input:checked) { background: #ccfbf1; border-color: #0d9488; color: #134e4a; font-weight: 500; }
+    .card { background: #ffffff; border-radius: 1.5rem; box-shadow: 0 8px 24px rgba(3, 105, 161, 0.07); }
+    .sub-tab.active { background: #e0f2fe; color: #0369a1; border-bottom: 3px solid #0284c7; }
+    .opt-card:has(input:checked) { background: #e0f2fe; border-color: #0284c7; color: #0c4a6e; font-weight: 500; }
     .vocab-card { transition: transform 0.2s, box-shadow 0.2s, background 0.2s, border-color 0.2s; }
-    .vocab-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(13,148,136,0.12); }
+    .vocab-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(2,132,199,0.12); }
     .listen-btn:active { transform: scale(0.95); }
     .pulse-mic { animation: pulse 1.2s infinite; }
     @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5); } 50% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); } }
     #sub-content-quiz { user-select: none; -webkit-user-select: none; -moz-user-select: none; }
+  
+body:has(#view-login:not(.hidden)){padding-bottom:0!important}
+/* M.5 classroom: Passport Control redesign; styles scoped to login. */
+#view-login.pc-login{box-sizing:border-box;min-height:100vh;min-height:100dvh;padding:28px 24px;background:radial-gradient(ellipse at 90% 5%,#faf0da 0%,transparent 43%),radial-gradient(ellipse at 2% 95%,#c7ded7 0%,transparent 48%),#e8f1ea;display:flex;align-items:center;justify-content:center;color:#204b4b}
+#view-login.hidden,#view-login #login-error.hidden{display:none!important}#view-login *{box-sizing:border-box}#view-login .pc-wrap{width:min(1120px,100%);margin:auto}#view-login .pc-back{display:inline-block;text-decoration:none;color:#426b79;font-size:14px;font-weight:800;margin:0 0 14px}#view-login .pc-back:hover{text-decoration:underline}#view-login .pc-grid{display:grid;grid-template-columns:1.24fr 1fr;gap:18px;align-items:stretch}#view-login .pc-scene{position:relative;background:#204b4b;border:1px solid #31596b;color:white;border-radius:24px;overflow:hidden;padding:25px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;box-shadow:0 12px 35px #183c5018}#view-login .pc-brand{display:flex;align-items:center;gap:11px}#view-login .pc-brand strong{display:block;font-size:19px;line-height:1.25;font-weight:800}#view-login .pc-brand small{display:block;font-size:10px;letter-spacing:.14em;color:#d2e3e4;margin-top:4px}#view-login .pc-plane{display:grid;place-items:center;background:#31596b;border:1px solid #60818b;border-radius:13px;width:43px;height:43px;color:#f1d8a3;font-size:25px}#view-login .pc-intro{margin:3px 0 0}#view-login .pc-eyebrow{font-size:11px;font-weight:800;letter-spacing:.13em;color:#f1d7a4}#view-login h1{font-size:clamp(34px,4vw,53px);font-weight:900;line-height:1.08;letter-spacing:-.035em;margin:10px 0 13px;color:white}#view-login .pc-intro p{margin:3px 0;font-size:15px;line-height:1.55;color:#dce9e9}#view-login .pc-art{border:1px solid #64858e;border-radius:17px;overflow:hidden;background:#aacbcf}#view-login .pc-art svg{display:block;width:100%;height:auto}#view-login .pc-scene-foot{display:flex;justify-content:space-between;gap:8px;font-size:10px;font-weight:700;letter-spacing:.08em;color:#c8dcde}#view-login .pc-card{background:#fff;border:1px solid #d7e4e5;border-radius:24px;overflow:hidden;box-shadow:0 14px 42px #183c5017;display:flex;flex-direction:column}#view-login .pc-ticket-top{display:flex;justify-content:space-between;gap:8px;padding:14px 24px;background:#f7edd8;color:#795f34;font-size:11px;font-weight:800;letter-spacing:.11em;border-bottom:1px solid #e9dabc}#view-login .pc-card-body{padding:26px 30px;flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}#view-login .pc-emblem{width:75px;height:75px;background:#e5efee;border:1px solid #d6e4e1;border-radius:20px;display:grid;place-items:center;margin:0 auto 12px}#view-login .pc-emblem svg{width:55px;height:55px}#view-login .pc-dark{color:#507b87}#view-login h2{font-size:clamp(28px,3vw,37px);font-weight:900;line-height:1.15;margin:7px 0;color:#204b4b;letter-spacing:-.025em}#view-login .pc-course{font-size:18px;font-weight:800;color:#24566a;margin:4px 0}#view-login .pc-course span{font-weight:600;font-size:15px}#view-login .pc-description{font-size:14px;line-height:1.65;color:#587380;margin:3px 0 23px}#view-login #pc-form{text-align:left;display:grid;gap:10px}#view-login label{font-weight:800;font-size:15px;color:#204b4b;display:block}#view-login label small{font-size:13px;color:#587380;font-weight:500;display:block}#view-login #sid-input{width:100%;font:600 17px/1.5 'Nunito','IBM Plex Sans Thai',sans-serif;color:#204b4b;background:#f2f7f8;border:1px solid #d2e2e4;border-radius:11px;padding:13px 12px;text-align:center;min-height:52px;outline:none}#view-login #sid-input:focus{border-color:#729eaa;box-shadow:0 0 0 3px #bdd8db66}#view-login #sid-input::placeholder{color:#69838e;opacity:1;font-weight:500}#view-login #login-btn{width:100%;min-height:52px;border:0;border-radius:11px;background:#356c66;color:#fff;font:800 15px/1.5 'Nunito','IBM Plex Sans Thai',sans-serif;padding:12px;cursor:pointer;transition:background .18s,opacity .18s}#view-login #login-btn:hover{background:#204b4b}#view-login #login-btn:disabled{opacity:.65;cursor:wait}#view-login #login-error{background:#f9eee0;border:1px solid #e9d6b7;border-radius:10px;color:#81512b;font-size:14px;line-height:1.6;padding:10px 12px;overflow-wrap:anywhere}#view-login .pc-note{display:flex;justify-content:center;align-items:center;gap:7px;font-size:12px;color:#54727d;margin-top:18px}#view-login .pc-ticket-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;padding:14px 24px;background:#f7faf9;border-top:1px dashed #c3d5d7}#view-login .pc-ticket-bottom small{display:block;font-size:10px;color:#64818b;letter-spacing:.1em}#view-login .pc-ticket-bottom strong{font-size:12px;color:#31596b;letter-spacing:.04em}#view-login .pc-barcode{width:92px;height:28px;background:repeating-linear-gradient(90deg,#31596b 0 2px,transparent 2px 4px,#31596b 4px 5px,transparent 5px 8px,#31596b 8px 11px,transparent 11px 14px);opacity:.8}#view-login .pc-footer{display:flex;justify-content:space-between;gap:12px;margin-top:16px;font-size:11px;line-height:1.5;color:#577682}#view-login a:focus-visible,#view-login button:focus-visible{outline:3px solid #d1ae73;outline-offset:3px}
+@media(max-width:800px){#view-login.pc-login{padding:18px 15px;align-items:flex-start}#view-login .pc-grid{grid-template-columns:1fr;gap:12px}#view-login .pc-scene{padding:18px;gap:12px}#view-login .pc-art{max-height:170px}#view-login .pc-art svg{width:100%;height:170px;object-fit:cover}#view-login h1{font-size:36px}#view-login .pc-intro h1 br{display:none}#view-login .pc-card-body{padding:22px 24px}#view-login .pc-footer{flex-wrap:wrap;gap:4px}}
+@media(max-width:450px){#view-login .pc-art{max-height:135px}#view-login .pc-art svg{height:135px}#view-login .pc-scene{padding:15px;gap:10px}#view-login .pc-brand strong{font-size:17px}#view-login h1{font-size:32px}#view-login .pc-intro p{font-size:13px}#view-login .pc-card-body{padding:19px}#view-login .pc-emblem{width:59px;height:59px;margin-bottom:8px}#view-login .pc-emblem svg{width:44px;height:44px}#view-login .pc-description{margin-bottom:15px}#view-login .pc-scene-foot{font-size:9px}#view-login .pc-ticket-top,#view-login .pc-ticket-bottom{padding:12px 18px}}
+@media(prefers-reduced-motion:reduce){#view-login *{transition:none!important}}
+
   </style>
+<style>
+/* M.5 V2 — Departure Hall, scoped to module hub. */
+#view-modules.hidden{display:none!important}#view-modules{background:#e8f1ea;color:#204b4b;min-height:100vh;box-sizing:border-box}body:has(#view-modules:not(.hidden)){padding-bottom:0!important;margin:0}#view-modules *{box-sizing:border-box}#view-modules button,#view-modules a{font-family:inherit}#view-modules .dh-top{background:white;border-bottom:1px solid #d9e5e7;padding:14px 24px}#view-modules .dh-top-inner{max-width:1160px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:14px}#view-modules .dh-brand{display:flex;align-items:center;gap:11px}#view-modules .dh-logo{width:44px;height:44px;background:#204b4b;color:#f8e5b8;border-radius:13px;display:grid;place-items:center;flex:none}#view-modules .dh-brand strong{display:block;font-size:19px;font-weight:900;line-height:1.25}#view-modules .dh-brand small{display:block;font-size:11px;letter-spacing:.09em;color:#68828d;font-weight:700;margin-top:3px}#view-modules .dh-nav{display:flex;align-items:center;gap:14px;font-size:13px;font-weight:800}#view-modules .dh-nav a{color:#426a79;text-decoration:none}#view-modules .dh-nav button{background:#edf4f4;border:1px solid #d5e5e7;color:#24566a;border-radius:10px;padding:9px 13px;cursor:pointer}#view-modules .dh-main{max-width:1208px;margin:auto;padding:22px 24px 24px}#view-modules .dh-welcome{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;background:#204b4b;color:white;min-height:185px;padding:24px 29px;display:flex;align-items:center}#view-modules .dh-welcome-art{position:absolute;right:0;bottom:0;width:55%;height:100%;z-index:-2;object-fit:cover}#view-modules .dh-welcome:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#204b4b 0%,#204b4b 37%,#204b4be0 49%,transparent 83%);z-index:-1}#view-modules .dh-welcome-text{max-width:70%}#view-modules .dh-eyebrow{font-size:11px;color:#63828d;font-weight:800;letter-spacing:.12em}#view-modules .dh-welcome .dh-eyebrow{color:#f1d7a4}#view-modules h1{font-size:clamp(33px,4vw,48px);line-height:1.14;font-weight:900;margin:7px 0 9px;letter-spacing:-.025em}#view-modules .dh-welcome p{font-size:15px;line-height:1.6;color:#f0f6f5;margin:0}#view-modules .dh-pass{background:#fff;border:1px solid #d9e5e7;border-radius:16px;margin:15px 0 20px;padding:14px 18px;box-shadow:0 3px 10px #204b4b08}#view-modules .dh-pass-top{display:flex;gap:11px;align-items:center}#view-modules .dh-avatar{width:46px;height:46px;display:grid;place-items:center;background:#e3efea;border-radius:12px;flex:none}#view-modules .dh-pass-info{min-width:0;flex:1}#view-modules .dh-pass-info span{display:block;font-size:11px;font-weight:700;color:#68828d;letter-spacing:.06em}#view-modules #hub-student-info{display:block;font-size:16px;font-weight:800;overflow-wrap:anywhere}#view-modules #hub-overall-badge{font-size:13px;font-weight:800;color:#376d63;background:#eaf3ee;border:1px solid #d7e9de;border-radius:8px;padding:7px 10px;text-align:center}#view-modules .dh-journey{margin-top:12px}#view-modules .dh-route{height:9px;background:#e6edef;border-radius:10px;position:relative;overflow:hidden}#view-modules .dh-route>div{height:100%;background:linear-gradient(90deg,#5e94a5,#83b19c);border-radius:10px;transition:width .45s ease}#view-modules .dh-journey-labels{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:#68828d;margin-top:5px}#view-modules .dh-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}#view-modules .dh-heading h2{font-size:24px;line-height:1.25;font-weight:900;margin:3px 0}#view-modules .dh-heading p{font-size:14px;color:#68828d;margin:0}#view-modules .dh-count{background:#f7eedc;border:1px solid #e7d7b6;color:#7b633a;padding:9px 12px;border-radius:9px;font-size:11px;letter-spacing:.08em;font-weight:800;white-space:nowrap}#view-modules .dh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}#view-modules .dh-card{background:white;border:1px solid #d9e5e7;border-radius:17px;overflow:hidden;box-shadow:0 5px 16px #204b4b0a;display:flex;flex-direction:column;min-width:0}#view-modules .dh-card-art{height:153px;background:var(--dh-tint);position:relative;overflow:hidden}#view-modules .dh-card-art svg{display:block;width:100%;height:100%}#view-modules .dh-gate{position:absolute;top:10px;left:10px;background:#204b4b;color:#f4dba7;padding:7px 9px;border-radius:7px;font-size:11px;font-weight:900;letter-spacing:.1em}#view-modules .dh-card-body{padding:14px 15px 15px;flex:1;display:flex;flex-direction:column}#view-modules .dh-status{display:flex;align-items:center;gap:5px;color:#427c6b;font-size:10px;font-weight:900;letter-spacing:.07em;margin-bottom:8px}#view-modules .dh-status>span:first-child{width:7px;height:7px;border-radius:50%;background:#57917c;flex:none}#view-modules .dh-room{margin-left:auto;font-size:11px;letter-spacing:0;color:#68828d}#view-modules .dh-module{font-size:11px;font-weight:800;letter-spacing:.1em;color:#64818b}#view-modules .dh-card h2{font-size:25px;line-height:1.2;font-weight:900;margin:4px 0}#view-modules .dh-desc{font-size:14px;line-height:1.4;min-height:40px;color:#52717d;margin:0 0 5px}#view-modules .dh-units{font-size:12px;color:#68828d;margin:0 0 14px}#view-modules .dh-prog-label{display:flex;justify-content:space-between;gap:5px;align-items:center;font-size:11px;color:#68828d;margin-top:auto;margin-bottom:6px}#view-modules .dh-prog-label strong{color:#386e62;font-size:12px;white-space:nowrap}#view-modules .dh-enter{width:100%;display:flex;justify-content:space-between;align-items:center;background:#356c66;color:white;border:none;border-radius:10px;font-size:14px;font-weight:800;padding:11px 12px;margin-top:15px;min-height:44px;cursor:pointer;transition:background .2s}#view-modules .dh-enter:hover{background:#204b4b}#view-modules button:focus-visible,#view-modules a:focus-visible{outline:3px solid #b89960;outline-offset:3px}#view-modules .dh-footer{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;border-top:1px dashed #cddde0;margin-top:21px;padding-top:13px;color:#66818b;font-size:12px}#view-modules .dh-footer strong{font-size:12px;letter-spacing:.09em;color:#52717d}#view-modules .dh-footer p{font-size:12px;margin:3px 0 0;line-height:1.5}#view-modules .dh-footer>span{white-space:nowrap}
+@media(max-width:850px){#view-modules .dh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#view-modules .dh-card:last-child{grid-column:1/-1}#view-modules .dh-card:last-child .dh-card-art{height:180px}#view-modules .dh-card:last-child .dh-card-art svg{object-fit:cover}#view-modules .dh-welcome-art{width:62%}}
+@media(max-width:560px){#view-modules .dh-top{padding:12px}#view-modules .dh-top-inner{align-items:stretch;flex-direction:column;gap:10px}#view-modules .dh-nav{justify-content:space-between;font-size:12px}#view-modules .dh-nav button{padding:7px 9px}#view-modules .dh-main{padding:12px}#view-modules .dh-welcome{padding:18px;min-height:180px}#view-modules .dh-welcome-text{max-width:100%}#view-modules .dh-welcome-art{width:90%;opacity:.55}#view-modules .dh-welcome:after{background:linear-gradient(90deg,#204b4b 0%,#204b4bb0 65%,#204b4b40 100%)}#view-modules .dh-welcome p{font-size:14px}#view-modules .dh-pass{padding:12px;margin:12px 0 18px}#view-modules .dh-pass-top{flex-wrap:wrap;gap:8px}#view-modules #hub-overall-badge{width:100%;font-size:12px}#view-modules .dh-heading{align-items:flex-start;flex-wrap:wrap;gap:6px}#view-modules .dh-heading h2{font-size:20px}#view-modules .dh-count{font-size:10px;padding:6px 9px}#view-modules .dh-grid{grid-template-columns:1fr;gap:12px}#view-modules .dh-card:last-child{grid-column:auto}#view-modules .dh-card-art,#view-modules .dh-card:last-child .dh-card-art{height:156px}#view-modules .dh-desc{min-height:0}#view-modules .dh-footer{align-items:flex-start;flex-direction:column;gap:7px}}
+@media(prefers-reduced-motion:reduce){#view-modules .dh-route>div,#view-modules .dh-enter{transition:none}}
+</style>
+<style>
+/* M.5 V3 Learning Journey — route and lesson shell only */
+#view-lesson.hidden{display:none!important}body:has(#view-lesson:not(.hidden)){margin:0;background:#e8f1ea;padding-bottom:24px}#view-lesson{color:#204b4b;min-height:100vh}#view-lesson *{box-sizing:border-box}#view-lesson button{font-family:inherit}#view-lesson .lj-header{background:#204b4b;color:#fff;position:relative;overflow:hidden;border-bottom:4px solid #d9bf8c}#view-lesson .lj-header-inner{max-width:1200px;margin:auto;padding:18px 25px 25px}#view-lesson .lj-top{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #ffffff25;padding-bottom:13px;margin-bottom:18px}#view-lesson .lj-back{background:#ffffff12;color:#fff;border:1px solid #ffffff35;border-radius:9px;padding:8px 13px;cursor:pointer;text-align:left;font-size:13px;font-weight:800}#view-lesson .lj-back small{font-weight:500;color:#d5e6e9;margin-left:7px;font-size:12px}#view-lesson .lj-back:hover{background:#ffffff25}#view-lesson .lj-passenger{font-size:13px;color:#e3efef;overflow-wrap:anywhere;text-align:right}#view-lesson .lj-heading{display:flex;justify-content:space-between;align-items:end;gap:25px}#view-lesson .lj-kicker,#view-lesson .lj-eyebrow{font-size:11px;letter-spacing:.12em;font-weight:800;color:#e9cd97}#view-lesson .lj-heading h1{font-size:clamp(26px,3.5vw,40px);line-height:1.2;color:white;margin:5px 0;font-weight:850}#view-lesson .lj-heading p{font-size:14px;color:#dce9eb;margin:5px 0 0}#view-lesson .lj-total{min-width:245px;max-width:320px;background:#ffffff10;border:1px solid #ffffff25;border-radius:11px;padding:12px}#view-lesson .lj-total>div:first-child{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:10px;letter-spacing:.05em;color:#e7d1a7}#view-lesson .lj-total strong{font-size:14px;letter-spacing:0;color:white;white-space:nowrap}#view-lesson .lj-total small{font-size:11px;color:#dae8e9}#view-lesson .lj-track{height:7px;background:#ffffff22;border-radius:8px;overflow:hidden;margin:7px 0}#view-lesson #top-overall-bar{height:100%;background:#a9c5b6;border-radius:8px;transition:width .25s}#view-lesson .lj-main{max-width:1200px;margin:0 auto;padding:20px 24px;display:grid;gap:18px}#view-lesson .lj-route{background:#fff;border:1px solid #d9e5e7;border-radius:19px;padding:18px 20px;box-shadow:0 5px 18px #204b4b09}#view-lesson .lj-route-top{display:flex;justify-content:space-between;align-items:center;gap:12px}#view-lesson .lj-eyebrow{color:#67838e}#view-lesson .lj-route h2{font-size:24px;line-height:1.2;margin:4px 0;font-weight:850}#view-lesson .lj-route p{font-size:13px;color:#617c87;margin:0}#view-lesson .lj-module-count{display:flex;align-items:center;gap:9px;background:#f2f7f3;padding:9px 12px;border:1px solid #dce8df;border-radius:12px;flex:none}#view-lesson .lj-module-count strong{display:block;font-size:20px;line-height:1.2;color:#3e6d64}#view-lesson .lj-module-count small{display:block;font-size:11px;color:#617a70}#view-lesson .lj-legend{display:flex;flex-wrap:wrap;gap:8px 17px;font-size:12px;color:#607983;margin:15px 0}#view-lesson .lj-legend>span{display:flex;align-items:center;gap:5px}#view-lesson .lj-key{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;font-size:12px;font-weight:800;font-style:normal;background:#eaf0f1;color:#617b84}#view-lesson .lj-key.done{background:#dcece1;color:#39705e}#view-lesson .lj-key.underway{background:#f5e8ce;color:#836536}#view-lesson .lj-key.current{background:#356c66;color:white}#view-lesson .lj-stops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;position:relative}#view-lesson .lj-stop{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:6px;padding:10px;min-width:0;min-height:111px;border:1px solid #dbe5e7;border-radius:11px;background:#f8faf9;color:#204b4b;cursor:pointer;transition:background .15s,border-color .15s}#view-lesson .lj-stop:not(:nth-child(5n)):after{content:'';position:absolute;right:-11px;top:23px;width:10px;border-top:2px dotted #9cb6bc;pointer-events:none}#view-lesson .lj-stop:hover{border-color:#729da5;background:#edf5f5}#view-lesson .lj-stop[data-state=done]{background:#f0f7f2;border-color:#c5dbcd}#view-lesson .lj-stop[data-state=underway]{background:#fcf8ef;border-color:#e9d9b8}#view-lesson .lj-stop[aria-current=step]{background:#356c66;border-color:#356c66;color:#fff;box-shadow:0 3px 9px #204b4b25}#view-lesson .lj-stop:focus-visible,#view-lesson .lj-back:focus-visible{outline:3px solid #b79a60;outline-offset:2px}#view-lesson .lj-stop-top{display:flex;justify-content:space-between;align-items:center;gap:5px}#view-lesson .lj-stop-num{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e4edef;font-size:12px;font-weight:850;color:#4d7180}#view-lesson .lj-stop[data-state=done] .lj-stop-num{background:#d7eadc;color:#39705e}#view-lesson .lj-stop[data-state=underway] .lj-stop-num{background:#f0e2c6;color:#846535}#view-lesson .lj-stop[aria-current=step] .lj-stop-num{background:#f2d9a8;color:#204b4b}#view-lesson .lj-unit-code{font-size:11px;letter-spacing:.06em;font-weight:800;color:#66838e}#view-lesson .lj-stop strong{font-size:14px;line-height:1.3;overflow-wrap:anywhere;font-weight:800}#view-lesson .lj-status{font-size:11px;line-height:1.3;color:#607c87;margin-top:auto}#view-lesson .lj-stop[data-state=done] .lj-status{color:#39705e}#view-lesson .lj-stop[data-state=underway] .lj-status{color:#806433}#view-lesson .lj-stop[aria-current=step] .lj-status,#view-lesson .lj-stop[aria-current=step] .lj-unit-code{color:#e1ecec}#view-lesson .lj-route-footer{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:10px;letter-spacing:.1em;color:#68848d}#view-lesson .lj-route-footer b{color:#315e6e}#view-lesson .lj-dotted{flex:1;border-top:2px dashed #b9cdd0}#view-lesson .lj-lesson-card{min-width:0;border:1px solid #dce7e8;border-radius:18px;overflow:hidden;box-shadow:0 5px 18px #204b4b0b}#view-lesson .lj-banner{position:relative;height:220px;overflow:hidden;background:linear-gradient(115deg,#204b4b,#6c9ba3)}#view-lesson .lj-banner>img{width:100%;height:100%;object-fit:cover}#view-lesson .lj-banner>div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:end;background:linear-gradient(0deg,#102e40ed,#204b4b20 80%);padding:20px;color:white}#view-lesson .lj-banner h2{font-size:clamp(23px,3vw,32px);font-weight:850;line-height:1.2;margin:6px 0}#view-lesson .lj-banner p{font-size:14px;line-height:1.5;color:#e2eeee}#view-lesson .lj-unit-progress{background:#f3f8f6;border-color:#dce7e8}#view-lesson #unit-sub-progress-bar{background:#719b83}#view-lesson .sub-tab.active{background:#e1efec;color:#356c66;border-bottom-color:#527f70}#view-lesson .sub-tab{min-height:49px;line-height:1.4}
+@media(max-width:800px){#view-lesson .lj-heading{align-items:stretch;flex-direction:column;gap:12px}#view-lesson .lj-total{max-width:none}#view-lesson .lj-stops{grid-template-columns:repeat(2,minmax(0,1fr))}#view-lesson .lj-stop:not(:nth-child(5n)):after{display:none}#view-lesson .lj-stop:nth-child(odd):after{display:block;content:'';position:absolute;right:-11px;top:23px;width:10px;border-top:2px dotted #9cb6bc}#view-lesson .lj-stop{min-height:96px}}
+@media(max-width:520px){#view-lesson .lj-header-inner{padding:13px 13px 17px}#view-lesson .lj-top{align-items:start}#view-lesson .lj-back small{display:block;margin:2px 0 0}#view-lesson .lj-passenger{font-size:11px;max-width:51%}#view-lesson .lj-main{padding:12px;gap:12px}#view-lesson .lj-route{padding:12px}#view-lesson .lj-route h2{font-size:21px}#view-lesson .lj-module-count{padding:7px;gap:5px}#view-lesson .lj-module-count svg{width:27px;height:27px}#view-lesson .lj-module-count strong{font-size:17px}#view-lesson .lj-legend{gap:7px 10px;font-size:11px}#view-lesson .lj-stop{padding:8px;min-height:95px}#view-lesson .lj-stop strong{font-size:13px}#view-lesson .lj-banner{height:195px}#view-lesson .lj-banner>div{padding:13px}#view-lesson .sub-tab{font-size:11px;padding:9px 3px}}
+@media(prefers-reduced-motion:reduce){#view-lesson .lj-stop,#view-lesson #top-overall-bar{transition:none}}
+
+#view-lesson .lj-banner{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 240'%3E%3Crect width='1000' height='240' fill='%235b8794'/%3E%3Ccircle cx='856' cy='57' r='40' fill='%23edd7a4' opacity='.9'/%3E%3Cpath d='M0 190 160 113 245 168 380 80 550 185 690 125 850 190 1000 111V240H0Z' fill='%238db1ad'/%3E%3Cpath d='M470 150Q660 15 890 133' fill='none' stroke='%23e6d9b6' stroke-width='3' stroke-dasharray='7 10'/%3E%3Cpath d='m705 65 36 9 21-29 9 2-12 32 34 13-3 7-36-6-22 21-7-3 10-22-32-17Z' fill='%23faf0d7'/%3E%3C/svg%3E");background-size:cover;background-position:center}#view-lesson .lj-banner img[hidden]{display:none!important}
+</style>
+<style>
+/* V4: Vocabulary & Reading — scoped to the learning guide. */
+#sub-content-vocab{color:#204b4b;--vr-ink:#204b4b;--vr-muted:#55737e;--vr-border:#d8e5e5;--vr-teal:#356c66}
+#sub-content-vocab .vr-guide{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#e9f2f0;border:1px solid #d5e5e2;border-radius:16px;padding:16px 20px;min-width:0}#sub-content-vocab .vr-kicker{font-size:11px;letter-spacing:.12em;font-weight:800;color:#577982}#sub-content-vocab .vr-guide h3{font-size:clamp(23px,3vw,30px);line-height:1.25;font-weight:850;margin:3px 0}#sub-content-vocab .vr-guide p{font-size:14px;color:var(--vr-muted);margin:4px 0}#sub-content-vocab .vr-art{width:125px;max-width:35%;flex:none}
+#sub-content-vocab .vr-progress{border:1px solid var(--vr-border);border-radius:13px;padding:13px 15px;background:#f7faf9}#sub-content-vocab .vr-progress-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:800}#sub-content-vocab .vr-progress-top span:last-child{font-size:13px;color:#3b7164}#sub-content-vocab .vr-meter{height:8px;background:#e0eae8;border-radius:999px;overflow:hidden;margin:9px 0}#sub-content-vocab .vr-meter>span{display:block;height:100%;background:#72a193;border-radius:999px;transition:width .2s}#sub-content-vocab #vocab-audio-hint{font-size:13px;color:#50717b;line-height:1.5}#sub-content-vocab .vr-progress[data-done=true]{background:#eff7f0;border-color:#bcd8c8}
+#sub-content-vocab .vr-reading{border:1px solid #e5dbc6;border-radius:16px;background:#fffdf7;overflow:hidden}#sub-content-vocab .vr-reading-head{display:flex;align-items:start;justify-content:space-between;gap:10px;padding:17px 20px;border-bottom:1px dashed #dfd5bd;background:#f7efde}#sub-content-vocab .vr-reading-head h3{font-size:clamp(20px,2.6vw,27px);font-weight:850;line-height:1.25;margin:4px 0 0}#sub-content-vocab .vr-reading-body{padding:20px clamp(16px,3vw,32px)}#sub-content-vocab .vr-passage{font-size:18px;line-height:1.85;color:#254755;white-space:pre-wrap;overflow-wrap:anywhere;max-width:80ch}#sub-content-vocab .vr-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#sub-content-vocab .vr-tool{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;min-height:42px;border-radius:9px;border:1px solid #cbdedc;background:white;color:var(--vr-ink);font-size:14px;font-weight:750}#sub-content-vocab #reading-play-btn{background:var(--vr-teal);color:white;border-color:transparent}#sub-content-vocab #reading-play-btn[data-done=true]{background:#407a67}#sub-content-vocab .vr-translation{margin-top:16px;padding:14px 16px;background:#edf4f2;border:1px solid #d4e4df;border-radius:11px;font-size:16px;line-height:1.8;color:#375d65;white-space:pre-wrap;overflow-wrap:anywhere}#sub-content-vocab .vr-translation strong{display:block;font-size:13px;letter-spacing:.06em;margin-bottom:5px}
+#sub-content-vocab .vr-tip{padding:14px 16px;border:1px solid #eadcc0;border-left:4px solid #cba66a;background:#faf5e9;border-radius:10px;font-size:15px;line-height:1.7;color:#695634}#sub-content-vocab .vr-tip .vr-kicker{color:#896a37;margin-bottom:4px}#sub-content-vocab .vr-section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:12px}#sub-content-vocab .vr-section-head h3{font-size:23px;font-weight:850;margin:3px 0}#sub-content-vocab .vr-section-head p{font-size:14px;color:var(--vr-muted)}#sub-content-vocab .vr-count{font-size:12px;font-weight:800;color:#567983;background:#eaf1f0;border-radius:8px;padding:6px 10px;white-space:nowrap}
+#sub-content-vocab .vr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#sub-content-vocab .vr-card{min-width:0;display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;text-align:left;align-items:start;border:1px solid var(--vr-border);background:#fff;border-radius:14px;padding:12px;color:var(--vr-ink);box-shadow:0 2px 5px #204b4b08;transition:background .15s,border-color .15s}#sub-content-vocab .vr-card:hover{transform:none;background:#f1f7f5;border-color:#98b9b3}#sub-content-vocab .vr-card[data-done=true]{background:#f0f7f1;border-color:#a9cdb9}#sub-content-vocab .vr-icon{display:grid;place-items:center;width:72px;min-height:76px;background:#e9f1ee;border:1px solid #d7e6e0;border-radius:10px;font-size:33px;line-height:1.3;position:relative}#sub-content-vocab .vr-card:nth-child(3n+2) .vr-icon{background:#f7edd9;border-color:#ebdfc7}#sub-content-vocab .vr-card:nth-child(3n) .vr-icon{background:#e6eff2;border-color:#d5e5ea}#sub-content-vocab .vr-card-num{position:absolute;top:4px;left:6px;font-size:9px;font-weight:800;color:#60808a}#sub-content-vocab .vr-word{display:block;font-size:20px;font-weight:850;line-height:1.25;overflow-wrap:anywhere}#sub-content-vocab .vr-meaning{display:block;font-size:15px;color:#426d73;line-height:1.5;margin:3px 0}#sub-content-vocab .vr-example{display:block;font-size:14px;color:#536c75;line-height:1.55;overflow-wrap:anywhere}#sub-content-vocab .vr-pill{display:inline-flex;align-items:center;border-radius:7px;border:1px solid #d6e5e6;color:#315f70;background:#f2f8f8;font-size:12px;font-weight:750;margin-top:8px;padding:4px 8px}#sub-content-vocab .vr-card[data-done=true] .vr-pill{background:#e0eee4;color:#37725b;border-color:#c2dccb}
+#sub-content-vocab .vr-next{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#edf4f2;border:1px solid #dce8e4;border-radius:13px;padding:15px}#sub-content-vocab .vr-next strong{display:block;font-size:17px}#sub-content-vocab .vr-next p{font-size:13px;color:var(--vr-muted)}#sub-content-vocab .vr-next button{min-height:44px;background:var(--vr-teal);color:white;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:800}#sub-content-vocab button:focus-visible{outline:3px solid #9ebdb9;outline-offset:2px}
+@media(max-width:650px){#sub-content-vocab{padding:13px!important}#sub-content-vocab .vr-guide{padding:13px}#sub-content-vocab .vr-guide h3{font-size:22px}#sub-content-vocab .vr-grid{grid-template-columns:1fr;gap:9px}#sub-content-vocab .vr-card{grid-template-columns:64px minmax(0,1fr);padding:11px;gap:10px}#sub-content-vocab .vr-icon{width:64px;min-height:68px;font-size:29px}#sub-content-vocab .vr-word{font-size:19px}#sub-content-vocab .vr-passage{font-size:17px;line-height:1.8}#sub-content-vocab .vr-reading-head{padding:15px}#sub-content-vocab .vr-reading-body{padding:15px}#sub-content-vocab .vr-next{flex-direction:column;align-items:stretch}#sub-content-vocab .vr-section-head h3{font-size:20px}}@media(prefers-reduced-motion:reduce){#sub-content-vocab .vr-card,#sub-content-vocab .vr-meter>span{transition:none}}
+</style>
+<style>
+/* Listening Station V5 — styles scoped to the listening activity */
+#sub-content-listen{--ls-navy:#204b4b;--ls-teal:#356c66;--ls-muted:#5d7983;color:var(--ls-navy);display:grid;gap:15px}#sub-content-listen.hidden{display:none!important}#sub-content-listen>*{margin-top:0!important;margin-bottom:0!important}
+#sub-content-listen .ls-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-radius:16px;background:#e9f2f0;border:1px solid #d6e5e2}#sub-content-listen .ls-kicker{font-size:11px;letter-spacing:.12em;font-weight:800;color:#527983}#sub-content-listen h3{font-size:27px;line-height:1.2;font-weight:900;margin:5px 0;color:var(--ls-navy)}#sub-content-listen .ls-header p{font-size:14px;color:var(--ls-muted);margin:3px 0}#sub-content-listen .ls-header svg{width:108px;height:86px;flex:none}
+#sub-content-listen .ls-dashboard{border:1px solid #dae6e7;border-radius:14px;background:#fff;padding:14px 17px}#sub-content-listen .ls-stats{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:11px}#sub-content-listen .ls-label{font-size:11px;letter-spacing:.09em;font-weight:800;color:var(--ls-muted);display:block}#sub-content-listen .ls-stat{font-size:21px;font-weight:900;line-height:1.2}#sub-content-listen .ls-score{text-align:right;color:#397361}#sub-content-listen .ls-track{height:8px;border-radius:99px;background:#e5eeed;overflow:hidden}#sub-content-listen .ls-fill{height:100%;background:#709b87;border-radius:99px;transition:width .25s}#sub-content-listen .ls-ticks{display:flex;gap:4px;margin-top:9px}#sub-content-listen .ls-ticks span{height:4px;background:#e5eeed;border-radius:6px;flex:1}#sub-content-listen .ls-ticks .done{background:#709b87}#sub-content-listen .ls-ticks .current{background:#e6c38a}
+#sub-content-listen .ls-player{position:relative;overflow:hidden;background:linear-gradient(120deg,#204b4b,#2d6375);border-radius:17px;padding:21px 20px 19px;text-align:center;color:#fff;display:grid;justify-items:center;gap:9px}#sub-content-listen .ls-player:before,#sub-content-listen .ls-player:after{content:'';position:absolute;border:1px solid #c2e0dc26;border-radius:50%;width:235px;height:235px;pointer-events:none}#sub-content-listen .ls-player:before{left:-130px;top:-100px}#sub-content-listen .ls-player:after{right:-120px;bottom:-145px}#sub-content-listen .ls-player .ls-kicker{color:#eacb91}#sub-content-listen .ls-wave{display:flex;align-items:center;justify-content:center;gap:5px;height:43px}#sub-content-listen .ls-wave i{display:block;width:4px;border-radius:8px;background:#9bc3c5;opacity:.75}#sub-content-listen .ls-play{display:flex;align-items:center;justify-content:center;gap:10px;background:#f3d9a5;color:#204b4b;border:0;border-radius:12px;padding:12px 23px;font-size:18px;font-weight:900;box-shadow:0 3px 10px #071f3030;min-height:50px}#sub-content-listen .ls-play svg{width:24px;height:24px}#sub-content-listen .ls-play:hover{background:#ffe7b6}#sub-content-listen .ls-player p{font-size:13px;color:#d7e8e8;margin:0}#sub-content-listen .ls-player small{font-size:12px;color:#d7e8e8}
+#sub-content-listen .ls-choices-head{display:flex;justify-content:space-between;align-items:end;gap:8px}#sub-content-listen .ls-choices-head strong{font-size:18px;font-weight:800}#sub-content-listen .ls-choices-head small{font-size:12px;color:var(--ls-muted)}#sub-content-listen #listen-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#sub-content-listen .ls-choice{display:flex;align-items:center;text-align:left;gap:11px;padding:12px 13px;background:#fff;border:1.5px solid #d9e5e6;border-radius:13px;min-height:72px;min-width:0;transition:background .16s,border-color .16s}#sub-content-listen .ls-choice:not(:disabled):hover{background:#eef6f4;border-color:#83aba7}#sub-content-listen .ls-letter{display:grid;place-items:center;width:27px;height:27px;flex:none;border-radius:8px;background:#e7eff0;color:#456d7a;font-size:12px;font-weight:900}#sub-content-listen .ls-word-icon{font-size:24px;flex:none}#sub-content-listen .ls-word{font-size:18px;line-height:1.25;font-weight:800;overflow-wrap:anywhere}#sub-content-listen .ls-meaning{display:block;font-size:13px;color:var(--ls-muted);margin-top:3px;overflow-wrap:anywhere}#sub-content-listen .ls-choice[data-state=correct]{background:#e8f4eb;border-color:#76a78a}#sub-content-listen .ls-choice[data-state=incorrect]{background:#f9eee9;border-color:#cb9582}#sub-content-listen .ls-choice[data-state=correct] .ls-letter{background:#397361;color:white}#sub-content-listen .ls-choice[data-state=incorrect] .ls-letter{background:#a75f4d;color:white}#sub-content-listen #listen-feedback{min-height:40px;padding:10px 12px;text-align:center;color:var(--ls-muted);font-size:14px;background:#f4f8f8;border-radius:10px}#sub-content-listen #listen-feedback[data-state=correct]{background:#e8f4eb;color:#326952}#sub-content-listen #listen-feedback[data-state=incorrect]{background:#f9eee9;color:#985642}#sub-content-listen button:focus-visible{outline:3px solid #b89b63;outline-offset:3px}
+#sub-content-listen .ls-result{border:1px solid #d8e5e3;border-radius:17px;overflow:hidden;background:#fffdf8}#sub-content-listen .ls-result-top{background:#356c66;color:white;text-align:center;padding:21px 15px}#sub-content-listen .ls-result-top svg{width:92px;height:82px;margin:auto}#sub-content-listen .ls-result-top h3{color:white;margin:7px 0}#sub-content-listen .ls-result-top p{font-size:14px;color:#e1eeee}#sub-content-listen .ls-result-body{padding:18px;text-align:center}#sub-content-listen .ls-result-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px}#sub-content-listen .ls-result-grid>div{padding:14px 8px;background:#e8f2ed;border-radius:11px}#sub-content-listen .ls-result-grid>div:last-child{background:#f6ecd7}#sub-content-listen .ls-result-grid strong{display:block;font-size:30px;font-weight:900}#sub-content-listen .ls-result-body>p{font-size:14px;color:#397361;margin-bottom:14px}#sub-content-listen .ls-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}#sub-content-listen .ls-actions button{padding:12px 10px;border-radius:10px;background:#e8f1f1;color:#356c66;font-weight:800;font-size:14px;min-height:46px}#sub-content-listen .ls-actions button:last-child{background:#356c66;color:white}
+@media(max-width:650px){#sub-content-listen{padding:13px!important;gap:12px}#sub-content-listen .ls-header{padding:12px;gap:6px}#sub-content-listen .ls-header h3{font-size:22px}#sub-content-listen .ls-header svg{width:72px;height:62px}#sub-content-listen .ls-header p{font-size:12px}#sub-content-listen .ls-dashboard{padding:12px}#sub-content-listen .ls-player{padding:17px 12px}#sub-content-listen #listen-opts{grid-template-columns:1fr;gap:8px}#sub-content-listen .ls-choice{min-height:64px;padding:10px}#sub-content-listen .ls-word{font-size:17px}#sub-content-listen .ls-actions{grid-template-columns:1fr}#sub-content-listen .ls-choices-head{align-items:start;flex-direction:column;gap:2px}}
+@media(prefers-reduced-motion:reduce){#sub-content-listen *{transition:none!important}}
+</style>
+<style>.m5-voice-panel{margin:12px 18px 0;padding:12px 15px;border:1px solid #d5e5e4;background:#edf4f2;border-radius:12px;color:#204b4b;font-size:14px}.m5-voice-panel summary{cursor:pointer;font-weight:800}.m5-voice-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto auto;gap:8px;align-items:end;margin-top:12px}.m5-voice-grid label{min-width:0;font-size:12px;font-weight:700}.m5-voice-grid select{display:block;width:100%;min-width:0;background:white;border:1px solid #c9dddf;border-radius:8px;padding:10px 7px;margin-top:5px;color:#204b4b;font:inherit;min-height:42px}.m5-voice-grid button{background:#356c66;color:white;border-radius:8px;min-height:42px;padding:8px 12px;font-weight:700;font-size:13px}.m5-voice-grid button:last-child{background:#dce8e8;color:#356c66}.m5-voice-panel p{font-size:12px;color:#55737e;margin-top:8px;overflow-wrap:anywhere}@media(max-width:850px){.m5-voice-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@media(max-width:480px){.m5-voice-panel{margin:10px 12px 0}.m5-voice-grid label{grid-column:1/-1}}</style>
+<style>
+#sub-content-speak .sp-header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 24px;border-radius:17px;background:#204b4b;color:#fff;overflow:hidden}#sub-content-speak .sp-header h3{font-size:clamp(23px,3vw,35px);line-height:1.2;font-weight:850;margin:6px 0}#sub-content-speak .sp-header p{font-size:14px;color:#e0eeed;margin:0;line-height:1.6}#sub-content-speak .sp-kicker{font-size:11px;letter-spacing:.11em;font-weight:800;color:#f2d7a1}#sub-content-speak .sp-art{width:145px;flex:none;max-width:28%}#sub-content-speak .sp-dashboard{border:1px solid #dce7e6;border-radius:15px;background:#f2f7f6;padding:16px;display:grid;gap:10px}#sub-content-speak .sp-dash-top{display:flex;align-items:center;justify-content:space-between;gap:10px}#sub-content-speak .sp-dash-top strong{font-size:17px;color:#204b4b}#sub-content-speak .sp-dash-top p,#sub-content-speak .sp-note{font-size:13px;color:#607d86;line-height:1.6;margin:0}#sub-content-speak .sp-average{font-size:30px;line-height:1;font-weight:900;color:#356c66;white-space:nowrap}#sub-content-speak .sp-meter{height:11px;background:#dce9e5;border-radius:20px;overflow:hidden}#sub-content-speak #speak-progress-bar{height:100%;background:#79a893;transition:width .2s}#sub-content-speak #speak-master-badge{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:#38705e}#sub-content-speak #speak-master-badge.hidden{display:none}#sub-content-speak .sp-btn{border-radius:10px;padding:10px 14px;min-height:44px;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}#sub-content-speak .sp-btn:disabled{opacity:.55;cursor:not-allowed}#sub-content-speak .sp-btn:focus-visible{outline:3px solid #c6ab76;outline-offset:2px}#sub-content-speak .sp-primary{background:#356c66;color:#fff}#sub-content-speak .sp-secondary{background:#e7f0f1;color:#285568;border:1px solid #d2e4e7}#sub-content-speak .sp-mic{background:#356c66;color:white;flex:1}#sub-content-speak .sp-mic[data-live=true]{background:#975e52}#sub-content-speak .sp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#sub-content-speak .sp-card{display:grid;align-content:start;gap:12px;background:#fff;border:1px solid #dbe7e8;border-radius:15px;padding:15px;min-width:0}#sub-content-speak .sp-card[data-passed=true]{border-color:#a9cbb8;background:#f4f9f5}#sub-content-speak .sp-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}#sub-content-speak .sp-num{font-size:11px;letter-spacing:.07em;font-weight:800;color:#5d7c87}#sub-content-speak .sp-label{display:block;font-size:15px;font-weight:800;color:#204b4b;overflow-wrap:anywhere}#sub-content-speak .sp-badge{font-size:11px;font-weight:800;color:#617b84;background:#edf2f3;border-radius:8px;padding:5px 8px;white-space:nowrap}#sub-content-speak .sp-card[data-passed=true] .sp-badge{color:#356a56;background:#dceee3}#sub-content-speak .sp-quote{background:#fbf6eb;border:1px solid #eee3cd;border-radius:11px;padding:14px 12px;font-size:clamp(18px,2vw,23px);font-weight:750;line-height:1.45;color:#204b4b;overflow-wrap:anywhere}#sub-content-speak .sp-attempts{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#607d86}#sub-content-speak .sp-dots{display:flex;gap:5px}#sub-content-speak .sp-dots span{width:18px;height:8px;border-radius:6px;background:#dce7e8}#sub-content-speak .sp-dots span.used{background:#c5a66c}#sub-content-speak .sp-actions{display:flex;gap:8px;flex-wrap:wrap}#sub-content-speak .sp-result{min-height:23px;font-size:13px;color:#4c6f7b;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}#sub-content-speak .sp-rec{border:1px solid #dce6e4;background:#edf4ef;border-radius:15px;padding:16px;display:grid;gap:10px}#sub-content-speak .sp-rec h3{font-size:19px;color:#204b4b;font-weight:800}#sub-content-speak .sp-rec audio{width:100%;min-height:48px}#sub-content-speak .sp-next{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px dashed #d5e1e2;padding-top:12px;color:#204b4b;font-weight:800}#sub-content-speak .sp-rec-status{font-size:13px;color:#526f78}#sub-content-speak .sp-audio-link{font-size:13px;font-weight:800;color:#356c66;text-decoration:underline;background:none;border:0;text-align:left;justify-self:start}@media(max-width:720px){#sub-content-speak .sp-grid{grid-template-columns:1fr}#sub-content-speak .sp-header{padding:16px}#sub-content-speak .sp-art{max-width:25%}#sub-content-speak .sp-next{align-items:stretch;flex-direction:column}#sub-content-speak .sp-card{padding:12px}#sub-content-speak .sp-btn{font-size:13px;padding:9px 11px}}
+</style>
+<style>
+/* Flight Challenge — scoped quiz presentation */
+#sub-content-quiz{user-select:none;-webkit-user-select:none;color:#204b4b}
+#sub-content-quiz .fq-hero{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:24px;border-radius:17px;background:linear-gradient(115deg,#204b4b,#2b6377);color:#fff;overflow:hidden}
+#sub-content-quiz .fq-hero h3{font-size:clamp(25px,3vw,36px);line-height:1.14;font-weight:850;margin:5px 0 8px;color:#fff}#sub-content-quiz .fq-hero p{font-size:14px;color:#dceced;margin:0}#sub-content-quiz .fq-kicker{font-size:11px;letter-spacing:.12em;font-weight:800;color:#f2d6a1}#sub-content-quiz .fq-art{width:145px;flex:none;max-width:32%}
+#sub-content-quiz .fq-dashboard{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;border:1px solid #dce8e7;background:#eef5f3;padding:15px;border-radius:13px}#sub-content-quiz .fq-dashboard strong{font-size:18px;font-weight:800}#sub-content-quiz .fq-label{display:block;color:#587581;font-size:12px;font-weight:600}#sub-content-quiz .fq-meter{height:8px;background:#dce8e6;border-radius:8px;overflow:hidden;margin:8px 0 0}#sub-content-quiz .fq-meter span{display:block;height:100%;background:#5c9682;width:0;transition:width .2s}#sub-content-quiz .fq-number{font-size:27px;line-height:1.15;font-weight:850;text-align:right;color:#356c66}#sub-content-quiz .fq-palette{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}#sub-content-quiz .fq-palette button{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:white;border:1px solid #cddfdf;color:#597681;font-weight:800;font-size:13px}#sub-content-quiz .fq-palette button[data-answered=true]{background:#d6e9df;color:#285f4e;border-color:#9bc7b3}#sub-content-quiz .fq-palette button:focus-visible,#sub-content-quiz .fq-submit:focus-visible{outline:2px solid #b39862;outline-offset:3px}
+#sub-content-quiz .fq-book{display:flex;align-items:center;gap:12px;background:#fbf4e4;border:1px solid #e9d7ad;border-radius:12px;padding:13px 15px;color:#735d36;font-size:15px;line-height:1.55}#sub-content-quiz .fq-book svg{width:40px;flex:none}#sub-content-quiz .fq-book strong{display:block;font-size:11px;letter-spacing:.08em;color:#8b7144;margin-bottom:3px}
+#sub-content-quiz .fq-monitor{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#607a84;font-size:12px}#sub-content-quiz #cheat-counter-badge{font-size:12px;font-weight:700;background:#edf4f3;border:1px solid #d6e4e0;padding:5px 9px;border-radius:8px;color:#426c60}#sub-content-quiz #cheat-counter-badge[data-state=warning]{background:#fcf0e4;border-color:#ead4bc;color:#855632}#sub-content-quiz .fq-notice{padding:10px 12px;background:#fff4e6;border:1px solid #e9d6b8;border-radius:10px;color:#815b32;font-size:13px;line-height:1.55}#sub-content-quiz .fq-notice:empty{display:none}
+#sub-content-quiz .fq-questions{display:grid;gap:13px}#sub-content-quiz .fq-question{margin:0;min-width:0;padding:16px;border:1px solid #dce7e8;background:white;border-radius:14px;scroll-margin-top:18px}#sub-content-quiz .fq-question[data-answered=true]{border-color:#b8d6c8}#sub-content-quiz .fq-question-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}#sub-content-quiz .fq-index{display:inline-flex;align-items:center;gap:7px;color:#527684;font-size:11px;font-weight:800;letter-spacing:.08em}#sub-content-quiz .fq-index b{display:grid;place-items:center;width:31px;height:31px;background:#e6eff1;border-radius:8px;color:#356c66;font-size:15px;letter-spacing:0}#sub-content-quiz .fq-status{font-size:12px;color:#697e86}#sub-content-quiz .fq-question[data-answered=true] .fq-status{color:#39765f}#sub-content-quiz .fq-prompt{font-size:19px;line-height:1.55;font-weight:750;margin:0 0 12px;overflow-wrap:anywhere}#sub-content-quiz .fq-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#sub-content-quiz .fq-choice{display:flex;align-items:center;gap:9px;position:relative;padding:11px;border:1px solid #dbe6e8;background:#f8fbfb;border-radius:10px;cursor:pointer;min-height:54px;font-size:16px;line-height:1.45;overflow-wrap:anywhere}#sub-content-quiz .fq-choice:hover{border-color:#91b6bd;background:#f0f7f7}#sub-content-quiz .fq-choice:has(input:checked){border-color:#6a9d98;background:#e5f1ed;box-shadow:inset 0 0 0 1px #6a9d98}#sub-content-quiz .fq-choice:focus-within{outline:2px solid #b39862;outline-offset:2px}#sub-content-quiz .fq-choice input{accent-color:#397b70;flex:none;width:16px;height:16px}#sub-content-quiz .fq-letter{display:grid;place-items:center;border-radius:7px;width:29px;height:29px;background:#e3edef;color:#31596b;font-size:14px;font-weight:800;flex:none}#sub-content-quiz .fq-choice:has(input:checked) .fq-letter{background:#397b70;color:white}#sub-content-quiz .fq-choice-text{min-width:0}
+#sub-content-quiz .fq-final{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid #e8dcc1;background:#f9f3e5;border-radius:13px;padding:15px}#sub-content-quiz .fq-final strong{font-size:17px;font-weight:800}#sub-content-quiz .fq-final p{font-size:13px;margin:3px 0 0;color:#786d57}#sub-content-quiz .fq-submit{background:#356c66;color:white;border-radius:10px;min-height:46px;padding:12px 18px;font-weight:800;font-size:15px;flex-shrink:0}#sub-content-quiz .fq-submit:hover{background:#204b4b}#sub-content-quiz .fq-submit:disabled{opacity:.6;cursor:wait}
+@media(max-width:640px){#sub-content-quiz .fq-hero{padding:16px}#sub-content-quiz .fq-art{max-width:28%}#sub-content-quiz .fq-question{padding:12px}#sub-content-quiz .fq-choices{grid-template-columns:1fr}#sub-content-quiz .fq-prompt{font-size:17px}#sub-content-quiz .fq-choice{font-size:15px}#sub-content-quiz .fq-final{align-items:stretch;flex-direction:column}#sub-content-quiz .fq-submit{width:100%}}
+</style>
+<style>
+#result-box.ps-passport{margin-top:20px;text-align:left;border:1px solid #cbdcda;border-radius:22px;overflow:hidden;background:#fffdf7;color:#204b4b;box-shadow:0 9px 28px #204b4b15;scroll-margin-top:20px}#result-box.hidden,#result-box [hidden]{display:none!important}#result-box *{box-sizing:border-box}#result-box .ps-header{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#204b4b;padding:20px 25px;color:white}#result-box .ps-header span{font-size:11px;font-weight:800;letter-spacing:.1em;color:#edd39f}#result-box .ps-header h2{font-size:clamp(27px,4vw,40px);font-weight:900;line-height:1.15;margin:5px 0;color:white}#result-box .ps-header p{font-size:14px;color:#e4f0ee;margin:0}#result-box .ps-header svg{width:120px;max-width:30%;height:auto;flex:none}#result-box .ps-spread{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}#result-box .ps-page{padding:23px;min-width:0;background:repeating-linear-gradient(0deg,transparent 0 35px,#b9c8bd0d 35px 36px),#fffdf6}#result-box .ps-arrival{border-left:1px dashed #adbfbb;background:#f5f0e3;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}#result-box .ps-kicker{font-size:11px;font-weight:800;letter-spacing:.1em;color:#68818a}#result-box .ps-page h3{font-size:23px;line-height:1.3;font-weight:800;margin:5px 0;overflow-wrap:anywhere}#result-box .ps-passenger{font-size:13px;color:#617b84;overflow-wrap:anywhere}#result-box .ps-score{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px;background:#eaf2ef;border:1px solid #d6e5df;border-radius:13px;margin:15px 0 12px}#result-box .ps-score span,#result-box .ps-skills span{font-size:10px;font-weight:800;letter-spacing:.06em;color:#52717c}#result-box .ps-score strong{display:block;font-size:40px;line-height:1.15;font-weight:900;color:#24596a}#result-box small{display:block;color:#5d7680;font-size:12px;line-height:1.5}#result-box .ps-ring{--pct:0%;width:78px;height:78px;border-radius:50%;background:conic-gradient(#729e8e var(--pct),#d4e3df 0);display:grid;place-items:center;flex:none}#result-box .ps-ring span{background:#fffdf7;width:63px;height:63px;border-radius:50%;display:grid;place-items:center;font-size:17px;color:#31596b;font-weight:900}#result-box .ps-skills{display:grid;grid-template-columns:1fr 1fr;gap:9px}#result-box .ps-skills>div{padding:11px;background:#fff;border:1px solid #e2e8df;border-radius:10px;min-width:0}#result-box .ps-skills strong{display:block;font-size:21px;font-weight:800;line-height:1.35;margin:3px 0;color:#24596a;overflow-wrap:anywhere}#result-box .ps-notice{margin-top:12px;font-size:12px;line-height:1.6;color:#57747d}#result-box .ps-stamp{width:127px;height:127px;color:#a58b5e;transform:rotate(-9deg);margin:7px auto 0}#result-box .ps-stamp svg{width:100%;height:100%}#result-box[data-state=saved] .ps-stamp{color:#427b68;animation:ps-stamp .28s ease-out} @keyframes ps-stamp{from{transform:scale(1.25) rotate(-9deg);opacity:.3}to{transform:scale(1) rotate(-9deg);opacity:1}}#result-box .ps-arrival p{font-size:14px;color:#5e7377;line-height:1.6;margin:0}#result-box .ps-state-label{font-size:12px;font-weight:700;color:#81683d;background:#f5e4c4;border:1px solid #e9d6b1;padding:6px 12px;border-radius:20px}#result-box[data-state=saved] .ps-state-label{background:#e0efe5;color:#356957;border-color:#c6dfd0}#result-box[data-state=error] .ps-state-label{background:#f8e6df;color:#924f39;border-color:#efd5cb}#result-box .ps-primary,#result-box .ps-secondary{width:100%;border-radius:10px;padding:12px 10px;font-weight:800;font-size:14px;min-height:45px;background:#356c66;color:#fff}#result-box .ps-primary:disabled{opacity:.6;cursor:default}#result-box .ps-secondary{background:white;color:#31596b;border:1px solid #d1dfdd}#result-box #ps-nav{width:100%;display:grid;gap:8px}#result-box #save-msg{font-size:13px;color:#5d777e;overflow-wrap:anywhere}#result-box #save-msg:empty{display:none}#result-box .ps-miles{width:100%;border-top:1px dashed #cbd6cb;padding-top:12px;margin-top:auto;color:#8c7955;font-size:11px;font-weight:800;letter-spacing:.07em}#result-box .ps-footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#eaf0ec;padding:11px 22px;font-size:10px;color:#607a80;letter-spacing:.06em}@media(max-width:650px){#result-box .ps-spread{grid-template-columns:1fr}#result-box .ps-arrival{border-left:0;border-top:1px dashed #adbfbb}#result-box .ps-page{padding:15px}#result-box .ps-header{padding:16px}#result-box .ps-skills strong{font-size:18px}#result-box .ps-footer{padding:10px 15px}}@media(prefers-reduced-motion:reduce){#result-box[data-state=saved] .ps-stamp{animation:none}}
+</style>
+<style>#sub-content-quiz .fq-recorded{display:flex;align-items:center;justify-content:space-between;gap:15px;background:#edf5ef;border:1px solid #cbded2;border-radius:15px;padding:20px;color:#315e50}#sub-content-quiz .fq-recorded strong{font-size:20px;font-weight:800}#sub-content-quiz .fq-recorded p{font-size:14px;line-height:1.6;margin:5px 0 0}#sub-content-quiz .fq-recorded button{flex-shrink:0;background:#356c66;color:white;font-weight:800;padding:11px 15px;border-radius:10px}@media(max-width:650px){#sub-content-quiz .fq-recorded{flex-direction:column;align-items:stretch;padding:15px}}</style>
 </head>
 <body class="min-h-screen pb-16 text-slate-800">
 
   <!-- VIEW 1: LOGIN -->
-  <section id="view-login" class="min-h-screen flex items-center justify-center p-4 header-grad">
-    <div class="w-full max-w-md bg-white rounded-[2rem] shadow-2xl p-7 sm:p-8 space-y-6 text-center">
-      <div class="space-y-2">
-        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-teal-100 text-3xl shadow-inner mx-auto">✈️</div>
-        <div class="text-[11px] font-semibold uppercase tracking-widest text-teal-600">Plab-port International Terminal</div>
-        <h1 class="text-2xl font-bold text-slate-800">M.5 Core English (อ32102)</h1>
-        <p class="text-xs text-slate-500">กรุณาสแกนรหัสนักเรียนเพื่อเข้าสู่ระบบและดูความคืบหน้าการเรียน</p>
-      </div>
-      <div class="space-y-3 text-left">
-        <label class="block text-xs font-semibold text-slate-600 ml-1">รหัสประจำตัวนักเรียน</label>
-        <input id="sid-input" type="text" placeholder="กรอกรหัสนักเรียน ม.5" value="" onkeydown="if(event.key==='Enter') loginStudent()" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 text-base font-medium text-center tracking-wider">
-        <button id="login-btn" onclick="loginStudent()" class="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-lg shadow-teal-200 transition">🛂 สแกน Passport & เข้าสู่ระบบ</button>
-        <div id="login-error" class="hidden text-xs text-rose-600 text-center font-medium pt-1"></div>
-      </div>
+  <section id="view-login" class="pc-login min-h-screen flex items-center justify-center p-4" aria-label="Passport Control">
+    <div class="pc-wrap">
+      <a class="pc-back" href="https://iamchewie.github.io/Plab-port.int/">← Back to Main Terminal</a>
+      <div class="pc-grid">
+        <div class="pc-scene"><div class="pc-brand"><span class="pc-plane" aria-hidden="true">✈</span><div><strong>Plab-port to English</strong><small>INTERNATIONAL TERMINAL</small></div></div><div class="pc-intro"><div class="pc-eyebrow">— LEARNING FLIGHT · GATE 02</div><h1>Ready for your<br>next adventure?</h1><p>Every lesson is a new destination.</p><p lang="th">พร้อมออกเดินทางสู่โลกแห่งภาษาอังกฤษแล้วหรือยัง?</p></div><div class="pc-art"><svg viewBox="0 0 680 365" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="pc-sky" x2="0" y2="1"><stop stop-color="#b6d0bd"/><stop offset="1" stop-color="#e9e5cf"/></linearGradient></defs><rect width="680" height="365" rx="20" fill="url(#pc-sky)"/><circle cx="545" cy="72" r="43" fill="#f4d9a0"/><path d="M0 190L90 134 180 188 280 120 380 187 475 142 560 187 680 127V260H0Z" fill="#8daead"/><rect y="222" width="680" height="45" fill="#78999e"/><path d="M0 245H680" stroke="#e7e8d7" stroke-width="3" stroke-dasharray="24 17"/><g stroke="#31596b" stroke-width="2.5" stroke-linejoin="round" transform="translate(235 141)"><path d="M0 53Q12 40 38 39H196L229 7H247L233 39 264 49Q279 58 255 63H36Q10 63 0 53Z" fill="#f7efda"/><path d="M105 58l47 45h25l-32-45M229 7h18l-14 32h-18" fill="#739aa6"/><path d="M12 55h246" stroke="#bd9e66"/><path d="M37 46h9m6 0h9m6 0h9m6 0h9m6 0h9m6 0h9m6 0h9m6 0h9m6 0h9m6 0h9" stroke="#527e8b" stroke-width="3"/></g><g fill="none" stroke="#537c88" stroke-width="6" opacity=".8"><path d="M0 0H680V269H0ZM0 96H680M135 0V269M300 0V269M470 0V269M630 0V269"/></g><path d="M0 269H680V365H0Z" fill="#b1c7c4"/><path d="M0 315H680M125 365l70-96M378 365l-12-96M625 365l-88-96" fill="none" stroke="#8fa9ab" stroke-width="2"/><g transform="translate(34 24)"><rect width="300" height="64" rx="9" fill="#183d50" stroke="#94b2b7" stroke-width="2"/><rect x="13" y="12" width="48" height="40" rx="5" fill="#edd5a1"/><text x="37" y="39" font-family="sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#183d50">02</text><text x="77" y="26" font-family="sans-serif" font-size="12" letter-spacing="2" fill="#edd5a1">BOARDING GATE</text><text x="77" y="45" font-family="sans-serif" font-size="15" font-weight="700" letter-spacing="1" fill="#f6faf7">M.5 CORE ENGLISH</text><path d="M257 32h26m-9-9 9 9-9 9" fill="none" stroke="#edd5a1" stroke-width="2.5"/></g><g stroke="#31596b" stroke-width="2.5" stroke-linejoin="round"><ellipse cx="161" cy="334" rx="107" ry="12" fill="#819fa1" stroke="none" opacity=".45"/><rect x="67" y="264" width="69" height="62" rx="9" fill="#8aada9"/><rect x="139" y="264" width="69" height="62" rx="9" fill="#8aada9"/><rect x="63" y="310" width="150" height="13" rx="4" fill="#c0d2ca"/><path d="M78 324v18m119-18v18" stroke-width="5"/><g transform="translate(532 240)"><rect x="16" y="-15" width="27" height="24" rx="5" fill="none" stroke-width="4"/><rect width="61" height="88" rx="12" fill="#e7c58e"/><path d="M14 16v57m33-57v57" stroke="#b2986f"/><path d="m37 6 21 13-10 22-20-13Z" fill="#fbefd2"/><circle cx="12" cy="90" r="5" fill="#31596b"/><circle cx="49" cy="90" r="5" fill="#31596b"/></g><g transform="translate(245 253) rotate(-9 65 48)"><rect width="109" height="88" rx="8" fill="#234c61"/><rect x="7" y="7" width="95" height="74" rx="5" stroke="#d9c49a" fill="none" stroke-width="1.2"/><circle cx="54" cy="38" r="19" fill="none" stroke="#e9d3a7" stroke-width="1.7"/><ellipse cx="54" cy="38" rx="8" ry="19" fill="none" stroke="#e9d3a7" stroke-width="1.7"/><path d="M35 38h38M39 29h30M39 47h30M35 68h38" stroke="#e9d3a7" stroke-width="1.7"/></g><g transform="translate(318 281) rotate(7 80 30)"><path d="M0 0H171V22Q160 29 171 36V60H0V36Q11 29 0 22Z" fill="#fff5df"/><path d="M123 3v54" stroke-dasharray="4 4" stroke="#8da7a9"/><path d="M13 12h91M13 48h66" stroke="#a0b6b8"/><path d="m47 30 19-3 9-13 6-1-3 14 18 5-1 4-19-1-7 11-4-1 2-11-20-1Z" fill="#31596b" stroke="none"/><path d="M134 10v40m5-40v40m6-40v40m8-40v40m5-40v40" stroke-width="2"/></g></g></svg></div><div class="pc-scene-foot"><span>LEARN · EXPLORE · GROW</span><span>TERMINAL 02 / 2569</span></div></div>
+        <div class="pc-card"><div class="pc-ticket-top"><span>PASSENGER SERVICE</span><span>GATE 02</span></div><div class="pc-card-body"><div class="pc-emblem" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="#31596b" stroke-width="2.2" stroke-linejoin="round"><rect x="13" y="7" width="35" height="49" rx="5" fill="#d1e2dd"/><path d="M19 8v47"/><circle cx="33" cy="26" r="10"/><ellipse cx="33" cy="26" rx="4.5" ry="10"/><path d="M23 26h20M25 21h16M25 31h16M25 43h16"/><path d="m44 42 8-9 5 4-5 9 8 4-2 3-9-2-5 7-3-1 1-8-7-3 1-3Z" fill="#e5c58d"/></svg></div><div class="pc-eyebrow pc-dark">PASSPORT CONTROL</div><h2>Welcome aboard!</h2><p class="pc-course">M.5 Core English <span>· อ32102</span></p><p class="pc-description" lang="th">ภาษาอังกฤษพื้นฐาน 4<br>เข้าสู่ระบบเพื่อเรียนและติดตามความคืบหน้า</p><form id="pc-form" onsubmit="event.preventDefault();loginStudent()"><label for="sid-input">Passenger ID <small>รหัสประจำตัวนักเรียน</small></label><input id="sid-input" type="text" inputmode="numeric" autocomplete="off" placeholder="กรอกรหัสนักเรียน ม.5" aria-describedby="login-error"><button id="login-btn" type="submit">สแกน Passport &amp; เข้าสู่ระบบ →</button><div id="login-error" class="hidden" role="alert" aria-live="polite"></div></form><div class="pc-note"><span>ⓘ</span><span>สำหรับนักเรียนชั้น ม.5/1 และ ม.5/2</span></div></div><div class="pc-ticket-bottom"><div><small>DESTINATION</small><strong>ENGLISH CLASSROOM</strong></div><div class="pc-barcode" aria-hidden="true"></div></div></div>
+      </div><footer class="pc-footer"><span>cr: Miss Chawanrat Suriya ( Kru. Plab) | นางสาวชวัลรัตน์ สุริยะ (ครูพลับ)</span><span>Learn · Explore · Grow</span></footer>
     </div>
   </section>
 
   <!-- VIEW 2: MODULE HUB -->
-  <section id="view-modules" class="hidden min-h-screen">
-    <header class="header-grad text-white px-4 py-7 rounded-b-[2.2rem] shadow-lg mb-6">
-      <div class="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div class="text-[11px] uppercase tracking-widest text-teal-100 mb-0.5">✈️ Plab-port International Terminal • M.5 Core (อ32102)</div>
-          <h1 class="text-2xl sm:text-3xl font-bold">เลือก Gate / Module ที่ต้องการเรียน</h1>
-        </div>
-        <button onclick="logoutStudent()" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold transition">ออกจากระบบ</button>
-      </div>
-    </header>
-    <main class="max-w-4xl mx-auto px-4 space-y-6">
-      <div class="card p-5 border border-teal-100 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-teal-100 text-2xl flex items-center justify-center">👤</div>
-            <div>
-              <div class="text-xs text-slate-500 font-medium">ผู้โดยสาร / นักเรียน</div>
-              <div id="hub-student-info" class="text-base sm:text-lg font-bold text-slate-800">-</div>
-            </div>
-          </div>
-          <div id="hub-overall-badge" class="self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-xs font-bold text-teal-800">ความคืบหน้าโดยรวม 0 / 30 บท (0%)</div>
-        </div>
-        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
-          <div id="hub-overall-bar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
-        </div>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div onclick="openModule('3')" class="card cursor-pointer p-5 border-2 border-teal-200 hover:border-teal-500 hover:shadow-xl transition space-y-4">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800">เปิดให้เรียนแล้ว (ม.5/1–5/2)</span>
-              <h2 class="text-xl font-bold text-slate-800 mt-2">Module 3: Moments in the Past</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Unit 3.1 – 3.10 (10 บทเรียนย่อยครบทุกทักษะ)</p>
-            </div>
-            <div class="text-3xl">🕰️</div>
-          </div>
-          <div class="space-y-1.5">
-            <div class="flex justify-between text-xs font-semibold">
-              <span class="text-slate-600">สถานะ Module 3</span>
-              <span id="mod3-progress-text" class="text-emerald-700">0/10 บท (0%)</span>
-            </div>
-            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-              <div id="mod3-progress-bar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
-            </div>
-          </div>
-          <div class="text-right text-xs font-bold text-teal-600">คลิกเข้าเรียน →</div>
-        </div>
-        <div onclick="openModule('4')" class="card cursor-pointer p-5 border-2 border-amber-200 hover:border-amber-500 hover:shadow-xl transition space-y-4">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">เปิดให้เรียนแล้ว (ม.5/1–5/2)</span>
-              <h2 class="text-xl font-bold text-slate-800 mt-2">Module 4: Disasters & Mysteries</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Unit 4.1 – 4.10 (10 บทเรียนย่อยครบทุกทักษะ)</p>
-            </div>
-            <div class="text-3xl">🌪️</div>
-          </div>
-          <div class="space-y-1.5">
-            <div class="flex justify-between text-xs font-semibold">
-              <span class="text-slate-600">สถานะ Module 4</span>
-              <span id="mod4-progress-text" class="text-emerald-700">0/10 บท (0%)</span>
-            </div>
-            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-              <div id="mod4-progress-bar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
-            </div>
-          </div>
-          <div class="text-right text-xs font-bold text-amber-600">คลิกเข้าเรียน →</div>
-        </div>
-        <div onclick="openModule('extra')" class="card cursor-pointer p-5 border-2 border-purple-200 hover:border-purple-500 hover:shadow-xl transition space-y-4 sm:col-span-2">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800">เปิดให้เรียนแล้ว (ม.5/1–5/2)</span>
-              <h2 class="text-xl font-bold text-slate-800 mt-2">Culture Corner, Curricular Cut & Extended Reading</h2>
-              <p class="text-xs text-slate-500 mt-0.5">CC1–CC4, Curricular 1–4 และ Extended Reading 1–2 (10 บทเรียนเสริมทักษะอ่านและวัฒนธรรม)</p>
-            </div>
-            <div class="text-3xl">📚</div>
-          </div>
-          <div class="space-y-1.5">
-            <div class="flex justify-between text-xs font-semibold">
-              <span class="text-slate-600">สถานะ Extra Modules</span>
-              <span id="modextra-progress-text" class="text-emerald-700">0/10 บท (0%)</span>
-            </div>
-            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-              <div id="modextra-progress-bar" class="h-full bg-purple-500 transition-all duration-500" style="width: 0%"></div>
-            </div>
-          </div>
-          <div class="text-right text-xs font-bold text-purple-600">คลิกเข้าเรียน →</div>
-        </div>
-      </div>
-    </main>
-  </section>
+  <section id="view-modules" class="hidden min-h-screen dh-view"><header class="dh-top"><div class="dh-top-inner"><div class="dh-brand"><div class="dh-logo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2"/></svg></div><div><strong>Plab-port to English</strong><small>M.5 CORE ENGLISH · อ32102</small></div></div><div class="dh-nav"><a href="https://iamchewie.github.io/Plab-port.int/">← Main Terminal</a><button type="button" onclick="logoutStudent()">End of Flight · ออกจากระบบ</button></div></div></header><main class="dh-main"><div class="dh-welcome"><div class="dh-welcome-text"><div class="dh-eyebrow">TERMINAL 02 / 2569 · BOARDING GATE 02</div><h1>Departure Hall</h1><p>Every lesson is a new destination.</p><p class="dh-thai">เลือกจุดหมาย แล้วออกเดินทางสู่บทเรียนภาษาอังกฤษ</p></div><svg class="dh-welcome-art" viewBox="0 0 500 180" aria-hidden="true"><circle cx="420" cy="45" r="36" fill="#edd5a2" opacity=".85"/><path d="M0 125 85 80 151 112 230 63 290 108 378 76 500 120V180H0Z" fill="#6b929d"/><path d="M0 148H500" stroke="#a1bdc1" stroke-dasharray="17 12" stroke-width="2"/><g stroke="#c5d8d9" opacity=".25" stroke-width="3"><path d="M0 60H500M90 0V180M240 0V180M390 0V180"/></g><g transform="translate(290 95) rotate(-13)" stroke="#31596a" stroke-width="2" stroke-linejoin="round"><path d="M-88 0Q-83-10-60-10H55Q77-10 87 0Q77 10 55 10H-65L-86 20H-98L-93 1Z" fill="#f8f0da"/><path d="M-10-10-40-47H-21L22-10M0 10l38 39H17L-22 10M-72-10-92-32h12l23 22" fill="#b2d0d0"/><path d="M-51 0H53" stroke="#577e8e" stroke-width="4" stroke-dasharray="3 7"/></g><path d="M33 100Q104 40 194 63" stroke="#e8c98e" stroke-width="2" stroke-dasharray="5 7" fill="none"/></svg></div><section class="dh-pass" aria-label="ความคืบหน้าของนักเรียน"><div class="dh-pass-top"><div class="dh-avatar"><svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><circle cx="20" cy="13" r="8" fill="#edcfaa" stroke="#31596a" stroke-width="1.5"/><path d="M6 35v-5q0-10 14-10t14 10v5Z" fill="#8fb3aa" stroke="#31596a" stroke-width="1.5"/></svg></div><div class="dh-pass-info"><span>PASSENGER / นักเรียน</span><strong id="hub-student-info">—</strong></div><span id="hub-overall-badge">ความคืบหน้าโดยรวม 0 / 30 บท (0%)</span></div><div class="dh-journey"><div class="dh-route" aria-hidden="true"><div id="hub-overall-bar" style="width:0%"></div></div><div class="dh-journey-labels"><span>Departure · เริ่มต้น</span><span>Destination · ครบ 30 บท</span></div></div></section><div class="dh-heading"><div><div class="dh-eyebrow">FLIGHT DIRECTORY</div><h2>Choose your learning journey</h2><p>เลือก Module ที่ต้องการเรียน</p></div><span class="dh-count">03 GATES · 30 UNITS</span></div><div class="dh-grid"><article class="dh-card" style="--dh-tint:#e5eddf"><div class="dh-card-art"><svg viewBox="0 0 400 186" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="186" fill="#e5e9da"/><circle cx="314" cy="38" r="28" fill="#f2d6a1"/><path d="M0 116 56 78 112 115 190 69 256 118 325 84 400 118V186H0Z" fill="#afc2b0"/><path d="M0 145H400V186H0" fill="#d4c3a4"/><g stroke="#375e61" stroke-width="2.2" stroke-linejoin="round"><path d="M27 139V76h53v63m-61-63 35-32 35 32Z" fill="#e7d4ad"/><path d="M39 90h12v18H39m19-18h12v18H58" fill="#8baaa4"/><path d="M99 140V95h48v45m-54-45 30-27 30 27Z" fill="#c5d4c5"/><path d="M0 160H400M0 175H400" stroke="#6e8583"/><g transform="translate(150 65)"><rect x="0" y="51" width="143" height="37" rx="6" fill="#638d82"/><rect x="94" y="17" width="43" height="43" rx="3" fill="#b4c9bb"/><rect x="102" y="24" width="26" height="21" fill="#e7ebd8"/><rect x="18" y="32" width="20" height="27" rx="3" fill="#d5bc8c"/><path d="M12 32h32l-7-8H19Z" fill="#456e68"/><path d="M0 59h12m30 10h50" stroke="#e8d2a4" stroke-width="4"/><circle cx="25" cy="89" r="16" fill="#345d61"/><circle cx="68" cy="89" r="16" fill="#345d61"/><circle cx="118" cy="89" r="16" fill="#345d61"/><g fill="#dbca9e"><circle cx="25" cy="89" r="7"/><circle cx="68" cy="89" r="7"/><circle cx="118" cy="89" r="7"/></g></g><g transform="translate(317 96)"><circle cx="24" cy="25" r="32" fill="#f4e6c7" stroke-width="4"/><circle cx="24" cy="25" r="24" fill="none" stroke="#b99a63"/><path d="M24 7v18l12 8m-12-12v4" fill="none" stroke-width="3"/><path d="M11-6h26" stroke-width="5"/></g></g><g fill="#fff7de" opacity=".8"><circle cx="166" cy="83" r="10"/><circle cx="154" cy="67" r="13"/><circle cx="138" cy="53" r="16"/></g></svg><span class="dh-gate">GATE 03</span></div><div class="dh-card-body"><div class="dh-status"><span></span> BOARDING OPEN <span class="dh-room">ม.5/1–5/2</span></div><div class="dh-module">MODULE 3</div><h2>Moments in the Past</h2><p class="dh-desc">ย้อนเวลาสำรวจชีวิตและเรื่องราวในอดีต</p><p class="dh-units">Unit 3.1 – 3.10 · 10 บทเรียน</p><div class="dh-prog-label"><span>Journey progress</span><strong id="mod3-progress-text">0/10 บท (0%)</strong></div><div class="dh-route"><div id="mod3-progress-bar" style="width:0%"></div></div><button type="button" onclick="openModule('3')" class="dh-enter"><span>Enter Gate · เข้าเรียน</span><span aria-hidden="true">→</span></button></div></article><article class="dh-card" style="--dh-tint:#dce9e4"><div class="dh-card-art"><svg viewBox="0 0 400 186" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="186" fill="#dce7e3"/><circle cx="326" cy="39" r="27" fill="#e9d5a7"/><path d="M0 125 80 62 161 128 220 80 300 127 360 81 400 118V186H0Z" fill="#91aca8"/><path d="M0 145Q77 120 151 148T300 145 400 143V186H0" fill="#638f87"/><g fill="#819b9c" stroke="#527475" stroke-width="1.5"><path d="M80 30q10-24 35-10 16-20 39-5 30-4 35 16 20 15 0 24H80q-21-9 0-25Z"/><path d="M102 58l-5 11m25-11-5 11m25-11-5 11m25-11-5 11" stroke="#577e85" stroke-width="2.5"/></g><path d="m133 48-15 28h14l-9 25 32-36h-17l10-17Z" fill="#f1d499" stroke="#a18a56"/><g stroke="#31595c" stroke-width="2.3" stroke-linejoin="round"><path d="M20 143q28-45 54-27 18 13 30 3-9 29-84 24Z" fill="#a9cbc2"/><path d="M10 156q50-17 88 0m-84 12q46-13 83 0" fill="none" stroke="#d6e8dd"/><g transform="translate(150 82) rotate(-8 55 45)"><rect width="100" height="78" rx="4" fill="#f5e9cc"/><path d="M14 15h72M14 23h48M14 61h70M14 68h55" stroke="#97ada5"/><path d="m16 49 21-11 19 9 21-20 10 12" fill="none" stroke="#c0a26c" stroke-dasharray="4 3"/><circle cx="77" cy="27" r="4" fill="#d0b681"/></g><g transform="translate(265 95)"><circle cx="29" cy="28" r="27" fill="#d7e8dd" stroke-width="5"/><circle cx="29" cy="28" r="19" fill="none" stroke="#92b7ac"/><path d="M48 48 76 76" stroke-width="12" stroke-linecap="round"/><path d="M14 24q7-13 18-12" fill="none" stroke="#fff" stroke-width="3"/></g></g></svg><span class="dh-gate">GATE 04</span></div><div class="dh-card-body"><div class="dh-status"><span></span> BOARDING OPEN <span class="dh-room">ม.5/1–5/2</span></div><div class="dh-module">MODULE 4</div><h2>Disasters & Mysteries</h2><p class="dh-desc">สำรวจภัยพิบัติ เหตุการณ์ และปริศนาลึกลับ</p><p class="dh-units">Unit 4.1 – 4.10 · 10 บทเรียน</p><div class="dh-prog-label"><span>Journey progress</span><strong id="mod4-progress-text">0/10 บท (0%)</strong></div><div class="dh-route"><div id="mod4-progress-bar" style="width:0%"></div></div><button type="button" onclick="openModule('4')" class="dh-enter"><span>Enter Gate · เข้าเรียน</span><span aria-hidden="true">→</span></button></div></article><article class="dh-card" style="--dh-tint:#f0e8db"><div class="dh-card-art"><svg viewBox="0 0 400 186" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="186" fill="#eee6d9"/><circle cx="314" cy="38" r="27" fill="#f4d9a5"/><path d="M0 111 57 78 100 115 171 73 245 115 319 87 400 113V186H0Z" fill="#c1c8ba"/><g stroke="#546c75" stroke-width="2" stroke-linejoin="round"><path d="M27 134h49V61H27Z" fill="#d8c7a5"/><path d="M22 61h59L51 35Z" fill="#b2a185"/><path d="M38 35h26V25H38Zm5 44h17v55H43Z" fill="#809da2"/><circle cx="51" cy="49" r="8" fill="#f8efdb"/><path d="M51 45v5l4 2" fill="none"/><path d="M106 134V87h103v47Z" fill="#e7d4b2"/><path d="m99 86 59-35 60 35Z" fill="#9eada8"/><path d="M118 91v43m19-43v43m20-43v43m21-43v43m19-43v43" stroke="#f9edd7" stroke-width="7"/><path d="M244 134V76h100v58Z" fill="#c4d5cb"/><path d="M234 76h120l-12-13h-96ZM255 63h77l-13-14h-51ZM275 49h36l-18-20Z" fill="#678d8c"/><path d="M283 134v-31h20v31" fill="#8ca8a8"/></g><path d="M0 140H400V186H0Z" fill="#d0c2aa"/><g stroke="#31596a" stroke-width="2" stroke-linejoin="round"><path d="M55 158h115v12H55Z" fill="#8da9a8"/><path d="M65 146h116v12H65Z" fill="#ead19f"/><path d="M58 134h109v12H58Z" fill="#b6cfc4"/><path d="M184 142q34-10 64 0 30-10 64 0v32q-34-7-64 0-30-7-64 0Z" fill="#fff5df"/><path d="M248 142v32m-53-24 42 2m-42 5 42 2m-42 5 42 2m22-14 42-2m-42 9 42-2m-42 9 42-2" stroke="#9baea7"/><g transform="translate(321 124) rotate(9)"><rect width="62" height="43" rx="4" fill="#f7eed8"/><path d="M7 9h28v22H7Z" fill="#a4c3c0"/><path d="m8 29 9-12 7 7 10-9v14Z" fill="#6f9792"/><path d="M43 12h13v13H43Z" fill="#d5bc8b"/><path d="M41 33h15" stroke="#849d9b"/></g></g></svg><span class="dh-gate">GATE EX</span></div><div class="dh-card-body"><div class="dh-status"><span></span> BOARDING OPEN <span class="dh-room">ม.5/1–5/2</span></div><div class="dh-module">EXTRA MODULES</div><h2>Culture & Beyond</h2><p class="dh-desc">Culture Corner, Curricular Cut & Extended Reading</p><p class="dh-units">CC1–CC4 · CU1–CU4 · EX1–EX2 · 10 บทเรียน</p><div class="dh-prog-label"><span>Journey progress</span><strong id="modextra-progress-text">0/10 บท (0%)</strong></div><div class="dh-route"><div id="modextra-progress-bar" style="width:0%"></div></div><button type="button" onclick="openModule('extra')" class="dh-enter"><span>Enter Gate · เข้าเรียน</span><span aria-hidden="true">→</span></button></div></article></div><footer class="dh-footer"><div><strong>PLAB-PORT TO ENGLISH</strong><p>cr: Miss Chawanrat Suriya (Kru. Plab) | นางสาวชวัลรัตน์ สุริยะ (ครูพลับ)</p></div><span>Learn · Explore · Grow</span></footer></main></section>
 
   <!-- VIEW 3: LESSON WORKSPACE -->
   <section id="view-lesson" class="hidden">
-    <header class="header-grad text-white px-4 py-5 rounded-b-[2.2rem] shadow-lg mb-5">
-      <div class="max-w-4xl mx-auto space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <button onclick="showView('modules')" class="self-start inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold border border-white/20 transition">← กลับไปเลือก Module</button>
-          <div id="lesson-student-badge" class="bg-white/15 backdrop-blur-sm px-4 py-1.5 rounded-full text-xs font-semibold border border-white/20">-</div>
-        </div>
-        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
-          <div>
-            <div class="text-[11px] uppercase tracking-wider text-teal-100">Plab-port International Terminal • M.5 Core (อ32102)</div>
-            <h1 id="lesson-module-title" class="text-2xl sm:text-3xl font-bold">Module 3: Moments in the Past</h1>
-          </div>
-          <div class="w-full sm:w-64 space-y-1">
-            <div class="flex justify-between text-[11px] font-semibold text-teal-100">
-              <span>สถานะโดยรวม</span>
-              <span id="top-overall-text">0/30 บท (0%)</span>
-            </div>
-            <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
-              <div id="top-overall-bar" class="h-full bg-emerald-400 transition-all duration-500" style="width: 0%"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
-    <main class="max-w-4xl mx-auto px-4 space-y-5">
-      <div id="unit-tabs-container" class="flex flex-wrap gap-2"></div>
-      <div class="card overflow-hidden border border-teal-100">
-        <div class="relative h-44 sm:h-52 w-full overflow-hidden bg-teal-900">
-          <img id="banner-img" src="" alt="Lesson Banner" class="w-full h-full object-cover opacity-85">
+    <header class="lj-header"><div class="lj-header-inner"><div class="lj-top"><button type="button" class="lj-back" onclick="showView('modules')">← Departure Hall <small>กลับไปเลือก Module</small></button><div id="lesson-student-badge" class="lj-passenger">—</div></div><div class="lj-heading"><div><div class="lj-kicker">PLAB-PORT · M.5 CORE ENGLISH · อ32102</div><h1 id="lesson-module-title">Module 3: Moments in the Past</h1><p>Every stop brings you closer to your destination.</p></div><div class="lj-total"><div><span>OVERALL JOURNEY</span><strong id="top-overall-text">0/30 บท (0%)</strong></div><div class="lj-track"><div id="top-overall-bar" style="width:0%"></div></div><small>ความคืบหน้าทุก Module</small></div></div></div></header>
+    <main class="lj-main">
+      <section class="lj-route" aria-labelledby="lj-route-title"><div class="lj-route-top"><div><div class="lj-eyebrow">FLIGHT ROUTE · LEARNING JOURNEY</div><h2 id="lj-route-title">Your learning route</h2><p>เลือกจุดแวะพักเพื่อเข้าสู่บทเรียน</p></div><div class="lj-module-count"><svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#e6eee8"/><path d="m9 28 13-3 5-13 4-2-1 14 11 5-1 3-13-1-6 7-3-1 2-8-10 2z" fill="#527e79"/></svg><div><strong id="lj-module-progress">0 / 10</strong><small>บทที่บันทึกแล้ว</small></div></div></div><div class="lj-legend"><span><i class="lj-key done">✓</i> บันทึกแล้ว</span><span><i class="lj-key underway">◐</i> เริ่มเรียนแล้ว</span><span><i class="lj-key upcoming">○</i> ยังไม่เริ่ม</span><span><i class="lj-key current">✈</i> กำลังเปิดอยู่</span></div><div id="unit-tabs-container" class="lj-stops" aria-label="เลือกบทเรียน"></div><div class="lj-route-footer"><span>DEPARTURE <b>01</b></span><span class="lj-dotted"></span><span>✈</span><span class="lj-dotted"></span><span>ARRIVAL <b>10</b></span></div></section>
+      <div class="card overflow-hidden border border-sky-100 lj-lesson-card">
+        <div class="relative h-44 sm:h-52 w-full overflow-hidden bg-sky-900 lj-banner">
+          <img id="banner-img" src="" onerror="this.hidden=true" alt="Lesson Banner" class="w-full h-full object-cover opacity-85">
           <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent flex flex-col justify-end p-5 text-white">
             <div class="flex flex-wrap items-center gap-2 mb-1">
-              <span id="banner-badge" class="text-[11px] font-semibold uppercase tracking-widest text-teal-200"></span>
+              <span id="banner-badge" class="text-[11px] font-semibold uppercase tracking-widest text-sky-300"></span>
               <span id="banner-unit-status" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/20 text-white border border-white/30"></span>
             </div>
             <h2 id="banner-title" class="text-2xl font-bold leading-tight"></h2>
-            <p id="banner-desc" class="text-xs sm:text-sm text-teal-100 mt-0.5"></p>
+            <p id="banner-desc" class="text-xs sm:text-sm text-sky-100 mt-0.5"></p>
           </div>
         </div>
-        <div class="px-5 py-3 bg-teal-50/80 border-b border-teal-100 space-y-1.5">
+        <div class="px-5 py-3 bg-sky-50/80 border-b border-sky-100 space-y-1.5 lj-unit-progress">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
-            <span class="text-teal-900" id="unit-sub-progress-label">ความคืบหน้า Unit นี้: 0%</span>
+            <span class="text-sky-900" id="unit-sub-progress-label">ความคืบหน้า Unit นี้: 0%</span>
             <div class="flex flex-wrap gap-1.5 text-[10px]">
               <span id="dot-vocab" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-400">📚 อ่าน</span>
               <span id="dot-listen" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-400">🎧 ฟัง</span>
@@ -185,8 +134,8 @@
               <span id="dot-quiz" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-400">📝 ควิซ</span>
             </div>
           </div>
-          <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-teal-100">
-            <div id="unit-sub-progress-bar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-sky-100">
+            <div id="unit-sub-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
           </div>
         </div>
         <div class="grid grid-cols-4 border-b border-slate-100 bg-slate-50/70">
@@ -195,18 +144,17 @@
           <button onclick="switchSubTab('speak')" id="sub-speak" class="sub-tab py-3 text-[11px] sm:text-sm font-semibold text-slate-600 transition">🎤 ฝึกพูด</button>
           <button onclick="switchSubTab('quiz')" id="sub-quiz" class="sub-tab py-3 text-[11px] sm:text-sm font-semibold text-slate-600 transition">📝 แบบทดสอบ</button>
         </div>
+        <details id="m5-voice-panel" class="m5-voice-panel"><summary><span aria-hidden="true">🎧</span> Audio settings · ตั้งค่าเสียงอ่าน</summary><div class="m5-voice-grid"><label>Voice / เสียงภาษาอังกฤษ<select id="m5-voice-choice"><option value="">Auto · เลือกเสียงที่เหมาะสม</option></select></label><label>Speed / ความเร็ว<select id="m5-voice-speed"><option value="normal">Natural pace · ปกติ</option><option value="slow">Practice pace · ช้าลง</option></select></label><button type="button" onclick="speakText('Welcome aboard! Today, we are going to learn something new. Are you ready?')">▶ Test voice · ทดลองฟัง</button><button type="button" onclick="stopLessonAudio()">■ Stop · หยุดเสียง</button></div><p id="m5-voice-note" role="status" aria-live="polite">เสียงขึ้นอยู่กับอุปกรณ์ของผู้เรียน</p></details>
         <div id="sub-content-vocab" class="p-5 sm:p-6 space-y-5"></div>
         <div id="sub-content-listen" class="hidden p-5 sm:p-6 space-y-5"></div>
         <div id="sub-content-speak" class="hidden p-5 sm:p-6 space-y-5"></div>
         <div id="sub-content-quiz" class="hidden p-5 sm:p-6 space-y-4"></div>
       </div>
-      <div id="result-box" class="hidden card p-6 border-2 border-emerald-200 bg-emerald-50 text-center space-y-3">
-        <div class="text-3xl">🎉</div>
-        <div class="text-xl font-bold text-emerald-800" id="score-text"></div>
-        <div id="cheat-status-text" class="text-xs font-semibold"></div>
-        <button onclick="submitProgress()" id="save-btn" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition">STAMP & บันทึกผลการเรียนลง Plab-port</button>
-        <div id="save-msg" class="text-xs text-emerald-700 font-medium"></div>
-      </div>
+      <section id="result-box" class="hidden ps-passport" data-state="ready" aria-labelledby="ps-title">
+        <header class="ps-header"><div><span>PLAB-PORT INTERNATIONAL · M.5 CORE ENGLISH</span><h2 id="ps-title">Passport Stamp</h2><p>Your learning journey, recorded.</p></div><svg viewBox="0 0 130 98" aria-hidden="true"><g stroke="#b7d1d0" stroke-width="1.6" fill="none"><path d="M4 79Q29 15 71 35T124 10" stroke-dasharray="4 5"/></g><g transform="rotate(-9 48 50)" stroke="#31596b" stroke-width="2"><rect x="14" y="12" width="61" height="78" rx="7" fill="#477a82"/><rect x="20" y="18" width="49" height="66" rx="4" fill="none" stroke="#edcf98"/><circle cx="44" cy="44" r="15" fill="none" stroke="#edcf98"/><ellipse cx="44" cy="44" rx="7" ry="15" fill="none" stroke="#edcf98"/><path d="M29 44h30m-24 23h20" stroke="#edcf98"/></g><g transform="rotate(12 89 58)" stroke="#527b83" stroke-width="1.7"><rect x="58" y="35" width="65" height="45" rx="5" fill="#fff3d9"/><path d="M104 37v41" stroke-dasharray="3 3"/><path d="M66 45h30m-30 25h25m19-25v25m5-25v25"/><path d="m75 58 8-1 5-10 3 1-2 10 9 4-1 2-10-2-5 6-2-1 2-6-7-1Z" fill="#31596b" stroke="none"/></g></svg></header>
+        <div class="ps-spread"><div class="ps-page"><div class="ps-kicker">01 · TRAVEL RECORD</div><h3 id="ps-unit">Unit</h3><div class="ps-passenger" id="ps-passenger"></div><div class="ps-score"><div><span>FLIGHT CHALLENGE</span><strong id="ps-score">—</strong><small id="score-text"></small></div><div class="ps-ring" id="ps-ring"><span id="ps-percent">—</span></div></div><div class="ps-skills"><div><span>01 · READING & VOCAB</span><strong id="ps-reading">—</strong><small id="ps-reading-note">รายการที่กดฟังเสียง</small></div><div><span>02 · LISTENING</span><strong id="ps-listening">—</strong><small id="ps-listening-note">คะแนนดีที่สุด</small></div><div><span>03 · SPEAKING</span><strong id="ps-speaking">—</strong><small id="ps-speaking-note">คะแนนจับคู่คำเฉลี่ย</small></div><div><span>04 · QUIZ</span><strong id="ps-quiz">—</strong><small id="ps-answered">ข้อที่ตอบแล้ว</small></div></div><div id="cheat-status-text" class="ps-notice"></div></div>
+        <div class="ps-page ps-arrival"><div class="ps-kicker">02 · ARRIVAL CONTROL</div><div class="ps-stamp" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M23 61h74M23 89h74" stroke="currentColor" stroke-width="1.3"/><path d="m39 43 14-1 8-17 5 1-3 17 18 6-2 4-17-3-8 10-3-1 3-11-14-2Z" fill="currentColor"/><text x="60" y="77" font-size="10" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="currentColor" id="ps-stamp-word">PENDING</text><path d="m51 96 3 6 6-3 6 3 3-6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></div><h3 id="ps-state-title">Ready to stamp?</h3><p id="ps-state-desc">ตรวจสอบผลการเรียนก่อนบันทึก ตราประทับจะปรากฏเมื่อระบบยืนยันการบันทึกสำเร็จ</p><div class="ps-state-label" id="ps-state-label" role="status">รอบันทึกผลการเรียน</div><button type="button" onclick="submitProgress()" id="save-btn" class="ps-primary">STAMP &amp; บันทึกผลการเรียน</button><div id="save-msg" role="status" aria-live="polite"></div><div id="ps-nav" hidden><button type="button" id="ps-next" class="ps-primary">Next destination →</button><button type="button" class="ps-secondary" onclick="showView('modules')">กลับหน้าเลือก Module</button></div><div class="ps-miles"><span>✈ PLAB-PORT MILES</span><small>ระบบสะสมไมล์ยังไม่เปิดใช้งาน</small></div></div></div><footer class="ps-footer"><span>LEARN · EXPLORE · GROW</span><span>ACADEMIC TRAVEL RECORD · NOT A REAL PASSPORT</span></footer>
+      </section>
     </main>
   </section>
 
@@ -257,9 +205,8 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && isQuizActive) {
         tabSwitchCount++;
-        const c = document.getElementById('cheat-counter-badge');
-        if (c) { c.innerText = `⚠️ ออกนอกจอ: ${tabSwitchCount} ครั้ง`; c.className = "text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-300"; }
-        alert(tabSwitchCount >= 3 ? `⚠️ คุณครูบันทึกพฤติกรรมแล้ว! คุณออกจากหน้าแบบทดสอบ ${tabSwitchCount} ครั้ง` : `⚠️ แจ้งเตือนครั้งที่ ${tabSwitchCount}: กรุณาอย่าออกจากหน้าแบบทดสอบนะคะ`);
+        quizUpdateMonitor();const notice=document.getElementById('fq-notice');if(notice)notice.textContent=`ออกนอกหน้าจอ ${tabSwitchCount} ครั้ง · จำนวนครั้งจะรวมในข้อมูลเมื่อบันทึกผลการเรียน กรุณากลับมาทำแบบทดสอบต่อ`;
+
       }
     });
     document.addEventListener("contextmenu", e => { if (isQuizActive) e.preventDefault(); });
@@ -879,6 +826,7 @@
         ]
       }
     };
+
     // ==================== Hybrid Sync: localStorage + Google Sheets (Sub_Progress) ====================
     function buildSubProgressPayload() {
       const audioObj = {};
@@ -911,6 +859,7 @@
     function saveLocalSubProgress() {
       if (!currentStudent) return;
       const payload = buildSubProgressPayload();
+      const syncStudentId=currentStudent.id;
       const key = `plabport_sub_${currentStudent.id}`;
       try { localStorage.setItem(key, JSON.stringify(payload)); } catch (e) {}
 
@@ -922,7 +871,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'saveSubProgress',
-            studentId: currentStudent.id,
+            studentId: syncStudentId,
             subData: payload
           })
         }).catch(() => {});
@@ -942,25 +891,30 @@
       speakText(lessons[currentUnit].readingEn, 0.85);
       getAudioState(currentUnit).reading = true; saveLocalSubProgress();
       const btn = document.getElementById('reading-play-btn');
-      if (btn) { btn.className = "px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition"; btn.innerText = "✅ ฟังแล้ว (ฟังซ้ำ)"; }
+      if (btn) { btn.dataset.done = "true"; btn.innerText = "✓ ฟังแล้ว · ฟังซ้ำ"; }
       updateVocabHintBanner(); updateUnitSubProgress();
     }
     function playVocabCard(idx) {
       speakText(lessons[currentUnit].vocab[idx].word);
       getAudioState(currentUnit).vocab.add(idx); saveLocalSubProgress();
       const c = document.getElementById(`vcard-${currentUnit}-${idx}`), p = document.getElementById(`vpill-${currentUnit}-${idx}`);
-      if (c) c.className = "vocab-card cursor-pointer p-3.5 rounded-2xl border-2 border-emerald-400 bg-emerald-50/70 flex items-start gap-3";
-      if (p) { p.className = "text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300"; p.innerText = "✅ ฟังแล้ว"; }
+      if (c) c.dataset.done = "true";
+      if (p) p.innerText = "✓ ฟังแล้ว";
       updateVocabHintBanner(); updateUnitSubProgress();
     }
     function updateVocabHintBanner() {
       const el = document.getElementById('vocab-audio-hint'); if (!el) return;
       const s = getAudioState(currentUnit), t = lessons[currentUnit].vocab.length;
-      if (isVocabReadDone(currentUnit)) { el.className = "p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800"; el.innerText = `✅ เยี่ยมมาก! กดฟังบทอ่านและคำศัพท์ครบทั้ง ${t}/${t} คำแล้ว (ปลดล็อกจุด 📚 อ่าน เรียบร้อย)`; }
-      else { el.className = "p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs font-medium text-teal-900"; el.innerText = `🎧 เงื่อนไขผ่านขั้นตอนอ่าน: ${s.reading ? '✅ ฟังบทอ่านแล้ว' : '⬜ ยังไม่กดฟังบทอ่าน'} | ฟังคำศัพท์แล้ว ${s.vocab.size}/${t} คำ`; }
+      const done=isVocabReadDone(currentUnit), count=s.vocab.size+(s.reading?1:0), pct=Math.round(count/(t+1)*100);
+      document.getElementById('vr-progress').dataset.done=String(done);
+      document.getElementById('vr-progress-count').textContent=count+' / '+(t+1);
+      document.getElementById('vr-progress-fill').style.width=pct+'%';
+      document.getElementById('vr-meter').setAttribute('aria-valuenow',String(pct));
+      el.textContent=done?`✓ กดฟังบทอ่านและคำศัพท์ครบแล้ว ${t}/${t} คำ`:`${s.reading?'✓ กดฟังบทอ่านแล้ว':'○ ยังไม่กดฟังบทอ่าน'} · กดฟังคำศัพท์ ${s.vocab.size}/${t} คำ`;
+
     }
 
-    function showView(v) { isQuizActive = false; ['login','modules','lesson'].forEach(x => document.getElementById('view-'+x).classList.toggle('hidden', x !== v)); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function showView(v) { studioLeave(); stopLessonAudio(); cancelListenAdvance(); isQuizActive = false; ['login','modules','lesson'].forEach(x => document.getElementById('view-'+x).classList.toggle('hidden', x !== v)); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     function openModule(m) {
       currentModule = m;
       const list = UNIT_META.filter(u => u.mod === m);
@@ -971,19 +925,20 @@
     }
     function logoutStudent() { currentStudent = null; studentProgress = {}; unitTabVisited = {}; unitAudioProgress = {}; listenBestScores = {}; speakStatus = {}; speakAttempts = {}; document.getElementById('sid-input').value = ''; document.getElementById('login-error').classList.add('hidden'); showView('login'); }
 
-    // ==================== API: เชื่อมต่อกับ Google Apps Script (ล็อกอินจบในรอบเดียว) ====================
+    // ==================== API: เชื่อมต่อกับ Google Apps Script ด้วย fetch() ====================
     async function loginStudent() {
       const sid = document.getElementById('sid-input').value.trim(), errEl = document.getElementById('login-error'), btn = document.getElementById('login-btn');
+      if (btn.disabled) return;
       if (!sid) { errEl.innerText = 'กรุณากรอกรหัสประจำตัวนักเรียนก่อนค่ะ'; errEl.classList.remove('hidden'); return; }
       errEl.classList.add('hidden'); btn.disabled = true; btn.innerText = 'กำลังตรวจสอบ Passport...';
-      const resetBtn = () => { btn.disabled = false; btn.innerText = '🛂 สแกน Passport & เข้าสู่ระบบ'; };
+      const resetBtn = () => { btn.disabled = false; btn.innerText = 'สแกน Passport & เข้าสู่ระบบ →'; };
       try {
         const res = await fetch(`${API_URL}?action=login&sid=${encodeURIComponent(sid)}`);
         const data = await res.json();
         const student = data.student;
         if (!student) { resetBtn(); errEl.innerText = 'ไม่พบรหัสนักเรียนนี้ในรายชื่อปกติของเทอม 2/2569 ค่ะ'; errEl.classList.remove('hidden'); return; }
         if (student.blocked) { resetBtn(); errEl.innerText = `🔒 รายวิชานี้เปิดให้เฉพาะนักเรียนชั้น ม.5 เท่านั้นค่ะ (รหัสของคุณอยู่ห้อง ${student.className})`; errEl.classList.remove('hidden'); return; }
-
+        
         currentStudent = student;
         studentProgress = data.progress || {};
         if (data.subProgress) {
@@ -998,7 +953,7 @@
         resetBtn(); errEl.innerText = 'เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + err.message; errEl.classList.remove('hidden');
       }
     }
-
+    
     function isUnitCompleted(u) { return Boolean(studentProgress[lessons[u].id]); }
     function hasUnitSpeakPassed(u) {
       if (studentProgress[lessons[u].id + '-SPEAK']) return true;
@@ -1017,7 +972,7 @@
       const bar = document.getElementById('unit-sub-progress-bar'), lbl = document.getElementById('unit-sub-progress-label');
       if (bar) bar.style.width = pct + '%'; if (lbl) lbl.innerText = `ความคืบหน้า Unit ${currentUnit}: ${cnt}/4 ขั้นตอน (${pct}%)`;
       const setDot = (id, d) => { const el = document.getElementById(id); if (el) el.className = d ? 'px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-700 font-bold' : 'px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-400'; };
-      setDot('dot-vocab', vDone); setDot('dot-listen', lDone); setDot('dot-speak', sDone); setDot('dot-quiz', qDone);
+      setDot('dot-vocab', vDone); setDot('dot-listen', lDone); setDot('dot-speak', sDone); setDot('dot-quiz', qDone); refreshJourneyStates();
     }
     function updateStudentUI() {
       if (!currentStudent) return;
@@ -1041,56 +996,158 @@
       document.getElementById('top-overall-bar').style.width = pctAll + '%';
       renderUnitTabs(); updateUnitSubProgress();
     }
-    function renderUnitTabs() {
-      let html = '';
-      UNIT_META.filter(u => u.mod === currentModule).forEach(u => {
-        const st = getUnitStatusBadge(u.key);
-        html += `<button onclick="switchUnit('${u.key}')" id="tab-${u.key}" class="unit-tab ${u.key===currentUnit?'active':''} px-3.5 py-2 rounded-xl border border-teal-200 bg-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition"><span>${u.icon} ${u.label}</span><span class="unit-status-pill text-[10px] font-bold px-2 py-0.5 rounded-full border ${st.cls}">${st.text}</span></button>`;
+    // Route labels derive from the same existing progress records; no new API calls.
+    function journeyState(u) {
+      if (isUnitCompleted(u)) return 'done';
+      const audio = unitAudioProgress[u];
+      if ((audio && (audio.reading || audio.vocab.size)) || (unitTabVisited[u] && unitTabVisited[u].listen) || listenBestScores[u] > 0 || hasUnitSpeakPassed(u)) return 'underway';
+      return 'upcoming';
+    }
+    function refreshJourneyStates() {
+      const list = UNIT_META.filter(u => u.mod === currentModule);
+      document.getElementById('lj-module-progress').textContent = list.filter(u => isUnitCompleted(u.key)).length + ' / ' + list.length;
+      const words = {done:'✓ บันทึกแล้ว',underway:'◐ เริ่มเรียนแล้ว',upcoming:'○ ยังไม่เริ่ม'};
+      document.getElementById('banner-unit-status').textContent = words[journeyState(currentUnit)];
+      list.forEach(u => {
+        const btn=document.getElementById('tab-'+u.key); if(!btn)return;
+        const state=journeyState(u.key);btn.dataset.state=state;
+        btn.querySelector('.lj-status').textContent=(u.key===currentUnit?'✈ กำลังเปิด · ':'')+words[state];
       });
-      document.getElementById('unit-tabs-container').innerHTML = html;
+    }
+    function renderUnitTabs() {
+      const container=document.getElementById('unit-tabs-container');container.replaceChildren();
+      UNIT_META.filter(u=>u.mod===currentModule).forEach((u,i)=>{
+        const btn=document.createElement('button');btn.type='button';btn.id='tab-'+u.key;btn.className='lj-stop';
+        if(u.key===currentUnit)btn.setAttribute('aria-current','step');
+        btn.innerHTML='<span class="lj-stop-top"><span class="lj-stop-num"></span><span class="lj-unit-code"></span></span><strong></strong><span class="lj-status"></span>';
+        btn.querySelector('.lj-stop-num').textContent=String(i+1).padStart(2,'0');
+        btn.querySelector('.lj-unit-code').textContent=u.key;
+        btn.querySelector('strong').textContent=lessons[u.key].title;
+        btn.onclick=()=>{switchUnit(u.key);document.getElementById('tab-'+u.key)?.focus({preventScroll:true});};
+        container.append(btn);
+      });
+      refreshJourneyStates();
     }
 
-    function speakText(text, rate = 0.88) { if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate; window.speechSynthesis.speak(u); } }
-    function toggleThaiTranslation() { document.getElementById('reading-th-box').classList.toggle('hidden'); }
+    // Voice preferences stay on this device; they do not change learning progress.
+    let activeSpeech = null;
+    const voiceEngine = 'speechSynthesis' in window ? window.speechSynthesis : null;
+    function englishVoices() {
+      return voiceEngine ? voiceEngine.getVoices().filter(v => /^en(?:[-_]|$)/i.test(v.lang)) : [];
+    }
+    function voiceQuality(v) {
+      const n = v.name + ' ' + v.voiceURI;
+      const quality = /natural|neural|premium|enhanced|wavenet|studio/i.test(n) ? 100 : /google/i.test(n) ? 60 : 0;
+      return quality + (/^en[-_]US$/i.test(v.lang) ? 20 : /^en[-_]GB$/i.test(v.lang) ? 10 : 0) + (v.default ? 1 : 0);
+    }
+    let mixedVoiceTurn = 0;
+    function voiceGroup(v) {
+      const name=String(v.name||'');
+      if (/\b(male|david|guy|ryan|daniel|alex|fred|george|mark|james|brian|eric|roger|andrew|christopher|thomas|aaron|arthur)\b/i.test(name)) return 'male';
+      if (/\b(female|ava|aria|jenny|samantha|zira|susan|serena|libby|emma|michelle|sonia|karen|moira|victoria|allison|olivia|ana|jane)\b/i.test(name)) return 'female';
+      return '';
+    }
+    function refreshVoiceOptions() {
+      const select = document.getElementById('m5-voice-choice');
+      const available = englishVoices().sort((a,b) => voiceQuality(b)-voiceQuality(a));
+      const current = select.value;
+      select.replaceChildren(new Option('Auto · เลือกเสียงที่เหมาะสม', ''),new Option('Mixed · สลับเสียงชาย–หญิงเมื่อมี', 'mixed'),new Option('Male · เสียงชายเมื่อมี', 'male'),new Option('Female · เสียงหญิงเมื่อมี', 'female'));
+      for (const v of available) select.append(new Option(v.name + ' (' + v.lang + ')', v.voiceURI));
+      if (['mixed','male','female',''].includes(current)||available.some(v=>v.voiceURI===current)) select.value=current;
+      if (!voiceEngine) { document.getElementById('m5-voice-note').textContent='เบราว์เซอร์นี้ไม่รองรับเสียงอ่าน'; return; }
+      document.getElementById('m5-voice-note').textContent = available.length ? 'เสียงที่ใช้ได้ขึ้นอยู่กับอุปกรณ์ · ลองฟังก่อนเรียนได้' : 'กำลังรอรายการเสียงภาษาอังกฤษจากอุปกรณ์';
+    }
+    function stopLessonAudio() {
+      if (voiceEngine) voiceEngine.cancel();
+      activeSpeech=null;
+    }
+    function speakText(text, rate = 0.88) {
+      if(studioRecognition||studioRecordPending||studioRecordStream)return;
+      if (!voiceEngine || !text) { document.getElementById('m5-voice-note').textContent='ไม่พบระบบเสียงที่รองรับ'; return; }
+      stopLessonAudio();
+      const choices=englishVoices().sort((a,b)=>voiceQuality(b)-voiceQuality(a));
+      const requested=document.getElementById('m5-voice-choice').value;
+      const group=requested==='mixed' ? (mixedVoiceTurn++%2===0?'female':'male') : requested;
+      const preferred=['male','female'].includes(group)?choices.find(v=>voiceGroup(v)===group):null;
+      const voice=choices.find(v=>v.voiceURI===requested)||preferred||choices[0];
+      const u=new SpeechSynthesisUtterance(String(text));
+      if (voice) u.voice=voice;
+      u.lang=voice ? voice.lang : 'en-US';
+      // Normal speech is near the voice's native speaking rate, without artificial pitch shifts.
+      u.rate=document.getElementById('m5-voice-speed').value==='slow' ? 0.85 : 1;
+      u.pitch=1;u.volume=1;activeSpeech=u;
+      const note=document.getElementById('m5-voice-note');
+      note.textContent='เสียงที่เลือก: '+(voice ? voice.name : 'เสียงเริ่มต้นภาษาอังกฤษ')+(['male','female'].includes(group)&&!preferred?' · ไม่พบเสียงประเภทที่เลือก จึงใช้เสียงที่มี':'');
+      u.onerror=e=>{if(activeSpeech===u && !['canceled','interrupted'].includes(e.error)){note.textContent='เล่นเสียงไม่สำเร็จ ลองเลือกเสียงอื่นแล้วกดฟังใหม่';activeSpeech=null;}};
+      u.onend=()=>{if(activeSpeech===u)activeSpeech=null;};
+      voiceEngine.speak(u);
+    }
+    refreshVoiceOptions();
+    if(voiceEngine) voiceEngine.addEventListener('voiceschanged',refreshVoiceOptions);
+    document.getElementById('m5-voice-choice').addEventListener('change',stopLessonAudio);
+    document.getElementById('m5-voice-speed').addEventListener('change',stopLessonAudio);
+
+    function toggleThaiTranslation() { const hidden=document.getElementById('reading-th-box').classList.toggle('hidden'); document.getElementById('vr-translate-btn').setAttribute('aria-expanded',String(!hidden)); }
     function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
     function switchSubTab(tab) {
-      isQuizActive = (tab === 'quiz');
-      if (tab === 'quiz') { tabSwitchCount = 0; const c = document.getElementById('cheat-counter-badge'); if (c) { c.innerText = `🛡️ ระบบกันสลับแท็บทำงานอยู่ (0 ครั้ง)`; c.className = "text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200"; } }
+      studioLeave(); stopLessonAudio();
+      cancelListenAdvance();
+      isQuizActive = (tab === 'quiz' && !quizSaved);
+      if(tab==='quiz')quizUpdateMonitor();
+      if(tab!=='quiz')document.getElementById('result-box').classList.add('hidden');
       ['vocab','listen','speak','quiz'].forEach(t => { document.getElementById('sub-'+t).classList.toggle('active', t === tab); document.getElementById('sub-content-'+t).classList.toggle('hidden', t !== tab); });
       if (!unitTabVisited[currentUnit]) unitTabVisited[currentUnit] = { listen: false };
       if (tab === 'listen') startListenGame();
       if (tab === 'speak') renderSpeakTab();
+      if (tab === 'quiz' && isUnitCompleted(currentUnit)) showRecordedPassport();
       updateUnitSubProgress();
     }
 
-    function startListenGame() { listenPool = shuffle(lessons[currentUnit].vocab); listenIndex = 0; listenScore = 0; renderListenQuestion(); }
+    let listenRoundToken = 0, listenAdvanceTimer = null;
+    function cancelListenAdvance() { ++listenRoundToken; clearTimeout(listenAdvanceTimer); listenAdvanceTimer = null; }
+    function startListenGame() { cancelListenAdvance(); listenPool = shuffle(lessons[currentUnit].vocab); listenIndex = 0; listenScore = 0; renderListenQuestion(); }
+    function lsUpdateStats(answered) {
+      const total=listenPool.length, count=listenIndex+(answered?1:0);
+      const meter=document.getElementById('ls-meter');
+      if(!meter)return;
+      meter.setAttribute('aria-valuenow',String(count));
+      meter.firstElementChild.style.width=(total?100*count/total:0)+'%';
+      document.getElementById('ls-live-score').textContent=listenScore+' / '+total;
+      document.querySelectorAll('#sub-content-listen .ls-ticks span').forEach((el,i)=>el.className=i<count?'done':i===count?'current':'');
+    }
     function renderListenQuestion() {
-      const box = document.getElementById('sub-content-listen');
-      if (listenIndex >= listenPool.length) {
+      const box=document.getElementById('sub-content-listen');
+      const total=listenPool.length;
+      const header=`<header class="ls-header"><div><div class="ls-kicker">IN-FLIGHT ENTERTAINMENT · UNIT ${currentUnit}</div><h3>Listening Station</h3><p>ฟังเสียงภาษาอังกฤษ แล้วเลือกคำศัพท์ที่ได้ยิน</p></div><svg viewBox="0 0 120 90" aria-hidden="true"><g stroke="#31596b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="19" y="13" width="85" height="63" rx="9" fill="#b4d2d4"/><rect x="25" y="19" width="73" height="48" rx="5" fill="#f8efd9"/><path d="M33 42h7l4-12 7 24 6-18 5 9h9l5-9 5 9h10" fill="none" stroke="#6d9e9c"/><path d="M47 77v7m28-7v7m-33 0h38" fill="none"/><path d="M11 54V37a19 19 0 0 1 38 0v17" fill="none" stroke-width="5"/><rect x="5" y="48" width="13" height="23" rx="5" fill="#e6c58d"/><rect x="42" y="48" width="13" height="23" rx="5" fill="#e6c58d"/><path d="M90 4v11m-5-5h10" stroke="#b69458"/></g></svg></header>`;
+      if(listenIndex>=total){
         if (!unitTabVisited[currentUnit]) unitTabVisited[currentUnit] = { listen: false };
         unitTabVisited[currentUnit].listen = true;
-        if (!listenBestScores[currentUnit] || listenScore > listenBestScores[currentUnit]) {
-          listenBestScores[currentUnit] = listenScore;
-        }
+        if (!listenBestScores[currentUnit] || listenScore > listenBestScores[currentUnit]) listenBestScores[currentUnit] = listenScore;
         saveLocalSubProgress(); updateUnitSubProgress();
-        box.innerHTML = `<div class="text-center py-6 space-y-4"><div class="text-5xl">🎧🏆</div><h3 class="text-xl font-bold text-teal-900">จบด่านฟังคำศัพท์แล้ว!</h3><p class="text-sm text-slate-600">รอบนี้ได้ <b class="text-emerald-600 text-lg">${listenScore} / ${listenPool.length}</b> (ดีที่สุด ${listenBestScores[currentUnit]} / ${listenPool.length})</p><p class="text-xs font-semibold text-emerald-700">✅ ปลดล็อกจุด 🎧 ฟัง เรียบร้อยแล้ว</p><div class="flex flex-wrap justify-center gap-2 pt-2"><button onclick="startListenGame()" class="px-5 py-2.5 rounded-xl bg-teal-100 hover:bg-teal-200 text-teal-800 text-sm font-semibold transition">🔄 เล่นอีกรอบ</button><button onclick="switchSubTab('speak')" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow transition">ไปฝึกพูด →</button></div></div>`;
+        box.innerHTML=header+`<section class="ls-result"><div class="ls-result-top"><svg viewBox="0 0 100 90" aria-hidden="true"><circle cx="50" cy="44" r="39" fill="#e9d6ac"/><g stroke="#31596b" stroke-width="2.5" stroke-linejoin="round"><path d="M26 52V34a24 24 0 0 1 48 0v18" fill="none" stroke-width="6"/><rect x="19" y="43" width="16" height="24" rx="6" fill="#9fc4bc"/><rect x="65" y="43" width="16" height="24" rx="6" fill="#9fc4bc"/><circle cx="50" cy="53" r="16" fill="#397361"/><path d="m42 53 6 6 10-12" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round"/></g><path d="M81 9v12m-6-6h12" stroke="#fff0cb" stroke-width="2" stroke-linecap="round"/></svg><div class="ls-kicker" style="color:#f3d9a5">LISTENING CHALLENGE · COMPLETE</div><h3>Listening Complete!</h3><p>จบด่านฟังคำศัพท์แล้ว</p></div><div class="ls-result-body"><div class="ls-result-grid"><div><span class="ls-label">YOUR SCORE · คะแนนรอบนี้</span><strong>${listenScore} / ${total}</strong></div><div><span class="ls-label">PERSONAL BEST · คะแนนดีที่สุด</span><strong>${listenBestScores[currentUnit]} / ${total}</strong></div></div><p>✓ ปลดล็อกจุดฟังเรียบร้อยแล้ว</p><div class="ls-actions"><button type="button" onclick="startListenGame()">↻ Play again · เล่นอีกรอบ</button><button type="button" onclick="switchSubTab('speak')">Speaking Station →</button></div></div></section>`;
         return;
       }
-      listenAnswered = false;
-      const target = listenPool[listenIndex];
-      const opts = shuffle([target, ...shuffle(lessons[currentUnit].vocab.filter(v => v.word !== target.word)).slice(0, 3)]);
-      let html = `<div class="flex items-center justify-between text-xs font-semibold text-slate-500"><span>ข้อที่ ${listenIndex + 1} / ${listenPool.length}</span><span class="text-emerald-600">คะแนน: ${listenScore}</span></div><div class="text-center py-5 rounded-2xl bg-teal-50 border border-teal-100 space-y-3"><div class="text-sm text-teal-800 font-medium">กดฟังเสียงแล้วเลือกคำศัพท์ที่ได้ยิน</div><button onclick="speakText('${target.word.replace(/'/g, "\\'")}')" class="listen-btn inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-base shadow-lg">🔊 กดฟังเสียง (Listen)</button></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="listen-opts">`;
-      opts.forEach(o => { html += `<button onclick="checkListenChoice(this, '${o.word.replace(/'/g, "\\'")}', '${target.word.replace(/'/g, "\\'")}')" class="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-400 text-left flex items-center gap-3 transition"><span class="text-2xl">${o.icon}</span><div><div class="font-bold text-slate-800 text-base">${o.word}</div><div class="text-xs text-slate-500">${o.th}</div></div></button>`; });
-      box.innerHTML = html + `</div><div id="listen-feedback" class="text-center text-sm font-semibold min-h-[24px]"></div>`;
+      listenAnswered=false;
+      const target=listenPool[listenIndex];
+      const opts=shuffle([target,...shuffle(lessons[currentUnit].vocab.filter(v=>v.word!==target.word)).slice(0,3)]);
+      const ticks=Array.from({length:total},()=>'<span></span>').join('');
+      const wave=[13,22,35,18,29,41,23,12,32,42,24,16,35,21,13].map(h=>`<i style="height:${h}px"></i>`).join('');
+      box.innerHTML=header+`<div class="ls-dashboard"><div class="ls-stats"><div><span class="ls-label">FLIGHT CHALLENGE · ข้อที่</span><div class="ls-stat">${String(listenIndex+1).padStart(2,'0')} / ${String(total).padStart(2,'0')}</div></div><div class="ls-score"><span class="ls-label">SCORE · คะแนน</span><div id="ls-live-score" class="ls-stat">${listenScore} / ${total}</div></div></div><div id="ls-meter" class="ls-track" role="progressbar" aria-label="จำนวนข้อที่ตอบแล้ว" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${listenIndex}"><div class="ls-fill"></div></div><div class="ls-ticks" aria-hidden="true">${ticks}</div></div><div class="ls-player"><span class="ls-kicker">AUDIO CHANNEL · VOCABULARY</span><div class="ls-wave" aria-hidden="true">${wave}</div><button type="button" id="ls-play" class="ls-play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q4 3 0 6m3-9q7 6 0 12"/></svg>Listen · ฟังเสียง</button><p>Listen carefully. What word do you hear?</p><small>กดฟังซ้ำได้ตามต้องการ</small></div><div class="ls-choices-head"><strong>Choose your answer</strong><small>เลือกคำศัพท์ที่ได้ยิน 1 ข้อ</small></div><div id="listen-opts"></div><div id="listen-feedback" role="status" aria-live="polite">ฟังเสียงแล้วเลือกคำตอบ</div>`;
+      document.getElementById('ls-play').addEventListener('click',()=>speakText(target.word));
+      const list=document.getElementById('listen-opts');
+      opts.forEach((o,i)=>{const btn=document.createElement('button');btn.type='button';btn.className='ls-choice';btn.innerHTML='<span class="ls-letter"></span><span class="ls-word-icon" aria-hidden="true"></span><span style="min-width:0"><span class="ls-word" lang="en"></span><span class="ls-meaning"></span></span>';btn.querySelector('.ls-letter').textContent='ABCD'[i];btn.querySelector('.ls-word-icon').textContent=o.icon;btn.querySelector('.ls-word').textContent=o.word;btn.querySelector('.ls-meaning').textContent=o.th;btn.dataset.word=o.word;btn.addEventListener('click',()=>checkListenChoice(btn,o.word,target.word));list.append(btn);});
+      lsUpdateStats(false);
     }
-    function checkListenChoice(btn, chosen, correct) {
-      if (listenAnswered) return; listenAnswered = true;
-      const fb = document.getElementById('listen-feedback');
-      document.querySelectorAll('#listen-opts button').forEach(b => b.disabled = true);
-      if (chosen === correct) { listenScore++; btn.classList.replace('border-slate-200','border-emerald-500'); btn.classList.replace('bg-white','bg-emerald-50'); fb.className = "text-center text-sm font-semibold text-emerald-700"; fb.innerText = "✨ ถูกต้องเลย!"; }
-      else { btn.classList.replace('border-slate-200','border-rose-500'); btn.classList.replace('bg-white','bg-rose-50'); fb.className = "text-center text-sm font-semibold text-rose-600"; fb.innerText = `ยังไม่ถูกค่ะ คำที่ได้ยินคือ "${correct}"`; }
-      setTimeout(() => { listenIndex++; renderListenQuestion(); }, 1100);
+    function checkListenChoice(btn,chosen,correct){
+      if(listenAnswered)return;listenAnswered=true;
+      const fb=document.getElementById('listen-feedback');
+      document.querySelectorAll('#listen-opts button').forEach(b=>{b.disabled=true;if(b.dataset.word===correct){b.dataset.state='correct';b.querySelector('.ls-letter').textContent='✓';}});
+      if(chosen===correct){listenScore++;fb.dataset.state='correct';fb.textContent='✓ Correct! ถูกต้องเลย';}
+      else{btn.dataset.state='incorrect';btn.querySelector('.ls-letter').textContent='×';fb.dataset.state='incorrect';fb.textContent='คำที่ได้ยินคือ “'+correct+'”';}
+      lsUpdateStats(true);
+      const token=listenRoundToken,unit=currentUnit;
+      listenAdvanceTimer=setTimeout(()=>{if(token!==listenRoundToken||unit!==currentUnit||document.getElementById('sub-content-listen').classList.contains('hidden')||document.getElementById('view-lesson').classList.contains('hidden'))return;listenIndex++;renderListenQuestion();},1100);
     }
 
     // ==================== ฝึกพูด: จำกัด 3 รอบ/ประโยค + คิด % เฉลี่ย ====================
@@ -1106,7 +1163,7 @@
       const items = lessons[currentUnit].speaking || [], total = items.length;
       const avgPct = getSpeakAveragePct(currentUnit);
       const bar = document.getElementById('speak-progress-bar'), lbl = document.getElementById('speak-progress-text'), badge = document.getElementById('speak-master-badge');
-      if (bar) bar.style.width = avgPct + '%';
+      if (bar) {bar.style.width=avgPct+'%';bar.parentElement.setAttribute('aria-valuenow',String(avgPct));} const average=document.getElementById('sp-average');if(average)average.textContent=avgPct+'%';
       if (lbl) lbl.innerText = `คะแนนพูดเฉลี่ย: ${avgPct}% (จาก ${total} ประโยค)`;
       if (badge) {
         const hasAnyAttempt = items.some((_, i) => (speakAttempts[currentUnit + '_' + i] || 0) > 0);
@@ -1115,205 +1172,107 @@
     }
 
     async function submitSpeakProgress() {
-      if (!currentStudent) return;
-      const avgPct = getSpeakAveragePct(currentUnit);
-      const scoreStr = `พูดเฉลี่ย ${avgPct}%`, lid = lessons[currentUnit].id + '-SPEAK';
-      try {
-        const qs = new URLSearchParams({
-          action: 'saveProgress',
-          studentId: currentStudent.id,
-          studentName: currentStudent.name,
-          className: currentStudent.className,
-          lessonId: lid,
-          scoreText: scoreStr
-        }).toString();
-        const response = await fetch(`${API_URL}?${qs}`);
-        const res = await response.json();
-        if (!res.ok) { alert(res.message); return; }
-        studentProgress[lid] = "Completed (" + scoreStr + ")"; updateStudentUI(); alert(res.message);
-      } catch (err) { alert('บันทึกไม่สำเร็จ: ' + err.message); }
+      if(!currentStudent)return;const student=currentStudent,unit=currentUnit,gen=studioGeneration;
+      const btn=document.querySelector('#speak-master-badge button'), msg=document.getElementById('sp-save-message');if(!btn||btn.disabled)return;
+      const scoreStr=`พูดเฉลี่ย ${getSpeakAveragePct(unit)}%`, lid=lessons[unit].id+'-SPEAK';btn.disabled=true;msg.textContent='กำลังบันทึก…';
+      const active=()=>currentStudent===student&&currentUnit===unit&&studioGeneration===gen;
+      try{const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'saveProgress',studentId:student.id,studentName:student.name,className:student.className,lessonId:lid,scoreText:scoreStr})});const res=await response.json();if(!res.ok)throw new Error('not confirmed');if(currentStudent===student){studentProgress[lid]='Completed ('+scoreStr+')';updateStudentUI();}if(active())msg.textContent='บันทึกคะแนนฝึกพูดสำเร็จ';}
+      catch{if(active())msg.textContent='ยังยืนยันการบันทึกไม่ได้ กรุณาตรวจสอบความคืบหน้าก่อนกดบันทึกซ้ำ';}finally{if(active())btn.disabled=false;}
     }
 
-    function renderSpeakTab() {
-      const l = lessons[currentUnit], items = l.speaking || [];
-      let html = `<div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100 space-y-2.5">
-        <div class="text-sm font-bold text-indigo-900">🎤 ${l.speakTitle || 'ฝึกพูดออกเสียง'}</div>
-        <div class="flex items-center justify-between text-xs font-semibold text-indigo-800">
-          <span>🎯 พูดได้สูงสุด 3 รอบ / ประโยค (คิด % ที่ดีที่สุด)</span>
-          <span id="speak-progress-text">คะแนนพูดเฉลี่ย: 0%</span>
-        </div>
-        <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-indigo-100">
-          <div id="speak-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
-        </div>
-        <div id="speak-master-badge" class="hidden pt-1 flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-bold text-emerald-700">📌 พร้อมบันทึกคะแนนพูดเฉลี่ยแล้ว</span>
-          <button onclick="submitSpeakProgress()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow">STAMP คะแนนฝึกพูด</button>
-        </div>
-      </div><div class="space-y-4">`;
-      items.forEach((it, i) => {
-        const s = it.text.replace(/'/g, "\\'"), k = currentUnit + '_' + i;
-        const best = speakStatus[k] || 0, used = speakAttempts[k] || 0, left = Math.max(0, 3 - used), locked = left <= 0;
-        html += `<div class="p-4 rounded-2xl bg-white border ${best >= 80 ? 'border-emerald-400' : 'border-slate-200'} shadow-sm space-y-3" id="speak-card-${i}">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-100 text-teal-800">${i+1}. ${it.label}</span>
-            <span id="speak-badge-${i}" class="text-[11px] font-bold px-2 py-0.5 rounded-full ${best > 0 ? (best >= 80 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700') : 'bg-slate-100 text-slate-500'}">${best > 0 ? `ดีที่สุด ${best}% (${used}/3 รอบ)` : `รอฝึกพูด (0/3 รอบ)`}</span>
-          </div>
-          <div class="text-lg font-bold text-slate-800">"${it.text}"</div>
-          <div class="text-[11px] text-slate-500">คำแนะนำ: ${it.note}</div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="speakText('${s}', 0.85)" class="px-4 py-2 rounded-xl bg-teal-100 hover:bg-teal-200 text-teal-800 text-xs font-semibold transition">🔊 ฟังต้นแบบ</button>
-            <button id="mic-btn-${i}" onclick="startSpeechCheck(${i}, '${s}')" ${locked ? 'disabled' : ''} class="px-4 py-2 rounded-xl ${locked ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'bg-rose-600 hover:bg-rose-700 text-white'} text-xs font-semibold transition">${locked ? '🔒 ครบ 3 รอบแล้ว' : `🎤 พูดตาม (เหลือ ${left} รอบ)`}</button>
-          </div>
-          <div id="speak-res-${i}" class="text-xs text-slate-600 min-h-[20px]"></div>
-        </div>`;
-      });
-      document.getElementById('sub-content-speak').innerHTML = html + `</div>
-        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-          <div class="text-sm font-bold text-slate-700">🔴 อัดเสียงฟังเทียบตัวเอง (ไม่เปลืองพื้นที่ Drive)</div>
-          <div class="flex flex-wrap gap-2">
-            <button id="rec-start" onclick="startSelfRecord()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">● เริ่มอัดเสียง</button>
-            <button id="rec-stop" onclick="stopSelfRecord()" disabled class="px-4 py-2 rounded-xl bg-slate-300 text-slate-600 text-xs font-semibold">■ หยุดอัด</button>
-          </div>
-          <audio id="self-audio" controls class="w-full hidden h-10"></audio>
-        </div>
-        <button onclick="switchSubTab('quiz')" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">พร้อมแล้ว! ไปทำแบบทดสอบ →</button>`;
-      updateSpeakProgressBar();
+    let studioRecognition=null, studioGeneration=0, studioRecordStream=null, studioRecordURL=null, studioRecordPending=false;
+    const studioEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function studioOpenAudio(){const p=document.getElementById('m5-voice-panel');p.open=true;p.scrollIntoView({behavior:'smooth',block:'center'});}
+    function studioPlay(i){if(studioRecognition||studioRecordPending||studioRecordStream)return;const it=lessons[currentUnit].speaking[i];if(it)speakText(it.text);}
+    function studioSetControls(){const busy=!!studioRecognition||studioRecordPending||!!studioRecordStream;document.querySelectorAll('#sub-content-speak [data-sp-mic]').forEach(b=>{const i=Number(b.dataset.spMic),left=Math.max(0,3-(speakAttempts[currentUnit+'_'+i]||0));b.disabled=busy||left===0;b.textContent=left?'🎙 พูดตาม · เหลือ '+left+' รอบ':'ครบ 3 รอบแล้ว';b.dataset.live='false';});document.querySelectorAll('#sub-content-speak [data-sp-play]').forEach(b=>b.disabled=busy);const a=document.getElementById('rec-start'),b=document.getElementById('rec-stop');if(a)a.disabled=busy;if(b)b.disabled=!(studioRecordStream&&mediaRecorder&&mediaRecorder.state==='recording');}
+    function studioRefreshCard(i){const k=currentUnit+'_'+i,used=speakAttempts[k]||0,best=speakStatus[k]||0;const card=document.getElementById('speak-card-'+i),badge=document.getElementById('speak-badge-'+i);if(!card||!badge)return;card.dataset.passed=String(best>=80);badge.textContent=used?'ดีที่สุด '+best+'%':'ยังไม่เริ่ม';card.querySelectorAll('.sp-dots span').forEach((el,j)=>el.classList.toggle('used',j<used));card.querySelector('.sp-round-count').textContent=used+' / 3 รอบ';}
+    function studioLeave(){++studioGeneration;const r=studioRecognition;studioRecognition=null;if(r)try{r.abort();}catch{};const rec=mediaRecorder;mediaRecorder=null;if(rec&&rec.state!=='inactive')try{rec.stop();}catch{};if(studioRecordStream)studioRecordStream.getTracks().forEach(t=>t.stop());studioRecordStream=null;studioRecordPending=false;const a=document.getElementById('self-audio');if(a){a.pause();a.removeAttribute('src');a.classList.add('hidden');}if(studioRecordURL){URL.revokeObjectURL(studioRecordURL);studioRecordURL=null;}}
+    function renderSpeakTab(){
+      const l=lessons[currentUnit],items=l.speaking||[];
+      let html=`<header class="sp-header"><div><div class="sp-kicker">CABIN ANNOUNCEMENT STUDIO · UNIT ${currentUnit}</div><h3>Speaking Station</h3><p>ฟังต้นแบบ ลองพูด แล้วฟังเสียงของตัวเอง</p></div><svg viewBox="0 0 144 112" class="sp-art" aria-hidden="true"><g stroke="#b5d4d4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="34" y="8" width="76" height="82" rx="13" fill="#29586a"/><rect x="58" y="15" width="28" height="54" rx="14" fill="#e9cc94" stroke="#f7e7c6"/><path d="M63 29h18m-18 8h18m-18 8h18" stroke="#8e7650"/><path d="M50 47v9a22 22 0 0 0 44 0v-9M72 78v15m-17 0h34" fill="none" stroke="#f7e7c6" stroke-width="3"/><path d="M10 41v-7a18 18 0 0 1 36 0v7" fill="none" stroke-width="4"/><rect x="5" y="37" width="12" height="21" rx="5" fill="#a4c6bb"/><rect x="39" y="37" width="12" height="21" rx="5" fill="#a4c6bb"/><path d="M114 28v12m7-6h-14m16 33v9m-4-4h8" stroke="#f0d7a3"/></g></svg></header><div class="sp-dashboard"><div class="sp-dash-top"><div><strong>${studioEsc(l.speakTitle||'Speaking practice')}</strong><p>ฝึกได้ 3 รอบต่อประโยค · ใช้คะแนนสูงสุด</p></div><span id="sp-average" class="sp-average">0%</span></div><div class="sp-meter" role="progressbar" aria-label="คะแนนพูดเฉลี่ย" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="speak-progress-bar" style="width:0%"></div></div><p id="speak-progress-text" class="sp-note"></p><p class="sp-note">คะแนนนี้วัดคำที่ระบบรู้จำเสียงตรวจพบตรงกับประโยคต้นแบบ ไม่ใช่การประเมินสำเนียงหรือการออกเสียงโดยตรง</p><button class="sp-audio-link" type="button" onclick="studioOpenAudio()">🎧 เปลี่ยนเสียงต้นแบบ · Audio settings</button><div id="speak-master-badge" class="hidden"><span>พร้อมบันทึกคะแนนฝึกพูด</span><button class="sp-btn sp-primary" type="button" onclick="submitSpeakProgress()">STAMP คะแนนฝึกพูด</button></div><p id="sp-save-message" class="sp-note" role="status"></p></div><div class="sp-grid">`;
+      items.forEach((it,i)=>{html+=`<article class="sp-card" id="speak-card-${i}" data-passed="false"><div class="sp-card-head"><div><div class="sp-num">ANNOUNCEMENT ${String(i+1).padStart(2,'0')}</div><span class="sp-label">${studioEsc(it.label)}</span></div><span class="sp-badge" id="speak-badge-${i}">ยังไม่เริ่ม</span></div><div class="sp-quote" lang="en">“${studioEsc(it.text)}”</div><p class="sp-note">คำแนะนำ: ${studioEsc(it.note)}</p><div class="sp-attempts"><span class="sp-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="sp-round-count">0 / 3 รอบ</span></div><div class="sp-actions"><button type="button" data-sp-play="${i}" class="sp-btn sp-secondary" onclick="studioPlay(${i})">♪ ฟังต้นแบบ</button><button type="button" data-sp-mic="${i}" id="mic-btn-${i}" class="sp-btn sp-mic" onclick="startSpeechCheck(${i})">🎙 พูดตาม</button></div><div id="speak-res-${i}" class="sp-result" role="status"></div></article>`;});
+      document.getElementById('sub-content-speak').innerHTML=html+`</div><section class="sp-rec"><div><div class="sp-num">PRIVATE RECORDING CORNER</div><h3>Listen to yourself</h3><p class="sp-note">อัดเสียงเพื่อฟังเทียบด้วยตนเอง ไม่หักสิทธิ์ 3 รอบและไม่อัปโหลดไฟล์เสียงไปยัง Drive</p></div><div class="sp-actions"><button type="button" id="rec-start" class="sp-btn sp-primary" onclick="startSelfRecord()">● เริ่มอัดเสียง</button><button type="button" id="rec-stop" class="sp-btn sp-secondary" onclick="stopSelfRecord()" disabled>■ หยุดอัด</button></div><p id="sp-rec-status" class="sp-rec-status" role="status">เสียงจะอยู่ชั่วคราวในหน้านี้เท่านั้น</p><audio id="self-audio" controls class="hidden"></audio></section><div class="sp-next"><span>Next stop: Flight Challenge</span><button type="button" class="sp-btn sp-primary" onclick="switchSubTab('quiz')">ไปทำแบบทดสอบ →</button></div>`;
+      items.forEach((_,i)=>studioRefreshCard(i));studioSetControls();updateSpeakProgressBar();
     }
-
-    function startSpeechCheck(idx, targetText) {
-      const k = currentUnit + '_' + idx;
-      const used = speakAttempts[k] || 0;
-      if (used >= 3) { alert('ใช้สิทธิ์พูดครบ 3 รอบสำหรับประโยคนี้แล้วค่ะ'); return; }
-
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const resEl = document.getElementById('speak-res-' + idx), btn = document.getElementById('mic-btn-' + idx), card = document.getElementById('speak-card-' + idx), badge = document.getElementById('speak-badge-' + idx);
-      if (!SR) { resEl.innerHTML = `<span class="text-amber-700">เบราว์เซอร์นี้ไม่รองรับการตรวจเสียงอัตโนมัติ แนะนำให้เปิดบน Google Chrome ค่ะ</span>`; return; }
-
-      const r = new SR(); r.lang = 'en-US'; r.interimResults = false;
-      btn.classList.add('pulse-mic'); btn.innerText = 'กำลังฟัง...'; resEl.innerText = 'พูดได้เลยค่ะ...';
-      r.onresult = e => {
-        speakAttempts[k] = (speakAttempts[k] || 0) + 1;
-        const newUsed = speakAttempts[k], left = Math.max(0, 3 - newUsed);
-        const sp = e.results[0][0].transcript, cl = s => s.toLowerCase().replace(/[^a-z0-9\s]/g,'').trim().split(/\s+/).filter(Boolean);
-        const tw = cl(targetText), sw = cl(sp), pct = Math.round((tw.filter(w => sw.includes(w)).length / tw.length) * 100);
-        if (!speakStatus[k] || pct > speakStatus[k]) speakStatus[k] = pct;
-        const best = speakStatus[k];
-        saveLocalSubProgress();
-
-        if (best >= 80) {
-          card.classList.replace('border-slate-200','border-emerald-400');
-          badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
-        } else {
-          badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700";
-        }
-        badge.innerText = `ดีที่สุด ${best}% (${newUsed}/3 รอบ)`;
-        resEl.innerHTML = `รอบที่ ${newUsed}/3 คุณพูดว่า: <b>"${sp}"</b> — รอบนี้ได้ <b>${pct}%</b> (สูงสุด ${best}%)`;
-
-        if (left <= 0) {
-          btn.disabled = true;
-          btn.className = "px-4 py-2 rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed text-xs font-semibold transition";
-          btn.innerText = '🔒 ครบ 3 รอบแล้ว';
-        } else {
-          btn.innerText = `🎤 พูดตาม (เหลือ ${left} รอบ)`;
-        }
-        updateSpeakProgressBar();
-        updateUnitSubProgress();
-      };
-      r.onerror = (e) => {
-        resEl.innerHTML = `<span class="text-rose-600">Error: ${e.error} (รอบนี้ไม่ถูกหักสิทธิ์ค่ะ ลองกดใหม่นะคะ)</span>`;
-      };
-      r.onend = () => {
-        btn.classList.remove('pulse-mic');
-        const leftNow = Math.max(0, 3 - (speakAttempts[k] || 0));
-        if (leftNow > 0) btn.innerText = `🎤 พูดตาม (เหลือ ${leftNow} รอบ)`;
-      };
-      r.start();
+    function startSpeechCheck(idx){
+      const unit=currentUnit, k=unit+'_'+idx, it=lessons[unit].speaking[idx],resEl=document.getElementById('speak-res-'+idx),btn=document.getElementById('mic-btn-'+idx);
+      if(!it||!resEl||studioRecognition||studioRecordPending||studioRecordStream||(speakAttempts[k]||0)>=3)return;
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!SR){resEl.textContent='เบราว์เซอร์นี้ไม่รองรับการรู้จำเสียง ลองใช้ Chrome หรือ Edge ที่รองรับ';return;}
+      stopLessonAudio(); const gen=studioGeneration,r=new SR();studioRecognition=r;r.lang='en-US';r.interimResults=false;r.continuous=false;let counted=false;studioSetControls();btn.dataset.live='true';btn.textContent='กำลังฟัง…';resEl.textContent='พูดประโยคต้นแบบได้เลย';
+      const active=()=>gen===studioGeneration&&studioRecognition===r&&currentUnit===unit;
+      r.onresult=e=>{if(!active()||counted)return;counted=true;const sp=String(e.results[0][0].transcript||'');const cl=s=>s.toLowerCase().replace(/[^a-z0-9\s]/g,'').trim().split(/\s+/).filter(Boolean);const tw=cl(it.text),sw=cl(sp),pct=tw.length?Math.round(tw.filter(w=>sw.includes(w)).length/tw.length*100):0;speakAttempts[k]=(speakAttempts[k]||0)+1;speakStatus[k]=Math.max(speakStatus[k]||0,pct);saveLocalSubProgress();studioRefreshCard(idx);resEl.textContent='รอบที่ '+speakAttempts[k]+'/3 · ระบบได้ยิน: “'+sp+'”\nรอบนี้ '+pct+'% · ดีที่สุด '+speakStatus[k]+'%';updateSpeakProgressBar();updateUnitSubProgress();};
+      r.onerror=e=>{if(active()&&!counted)resEl.textContent='ตรวจเสียงไม่สำเร็จ ('+e.error+') · ไม่หักสิทธิ์รอบนี้';};
+      r.onend=()=>{if(!active())return;studioRecognition=null;if(!counted&&resEl.textContent==='พูดประโยคต้นแบบได้เลย')resEl.textContent='ไม่พบคำพูด ลองใหม่ได้โดยไม่หักสิทธิ์';studioSetControls();};
+      try{r.start();}catch{studioRecognition=null;resEl.textContent='เริ่มไมโครโฟนไม่ได้ กรุณาลองใหม่';studioSetControls();}
     }
-
-    async function startSelfRecord() {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); audioChunks = []; mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-        mediaRecorder.onstop = () => { const a = document.getElementById('self-audio'); a.src = URL.createObjectURL(new Blob(audioChunks, { type: 'audio/webm' })); a.classList.remove('hidden'); };
-        mediaRecorder.start(); document.getElementById('rec-start').disabled = true; document.getElementById('rec-stop').disabled = false; document.getElementById('rec-stop').className = "px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold";
-      } catch (err) { alert('ไม่สามารถเข้าถึงไมโครโฟนได้ กรุณากดอนุญาตสิทธิ์ไมโครโฟนบนเบราว์เซอร์ค่ะ'); }
+    async function startSelfRecord(){
+      if(studioRecognition||studioRecordPending||studioRecordStream)return;const gen=studioGeneration;const status=document.getElementById('sp-rec-status');studioRecordPending=true;studioSetControls();stopLessonAudio();let stream;
+      try{stream=await navigator.mediaDevices.getUserMedia({audio:true});if(gen!==studioGeneration){stream.getTracks().forEach(t=>t.stop());return;}studioRecordStream=stream;studioRecordPending=false;const rec=new MediaRecorder(stream);mediaRecorder=rec;const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(gen!==studioGeneration||mediaRecorder!==rec)return;studioRecordStream=null;mediaRecorder=null;const a=document.getElementById('self-audio');if(studioRecordURL)URL.revokeObjectURL(studioRecordURL);if(chunks.length){studioRecordURL=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||chunks[0].type}));a.src=studioRecordURL;a.classList.remove('hidden');status.textContent='พร้อมฟังเสียงที่อัดแล้ว';}else status.textContent='ไม่ได้รับเสียงที่อัด ลองใหม่ได้';studioSetControls();};rec.onerror=()=>{if(gen===studioGeneration){studioLeave();status.textContent='อัดเสียงไม่สำเร็จ ลองใหม่ได้';studioSetControls();}};rec.start();status.textContent='กำลังอัดเสียง… กดหยุดเมื่อพูดเสร็จ';studioSetControls();}
+      catch{if(stream)stream.getTracks().forEach(t=>t.stop());if(gen===studioGeneration){studioRecordPending=false;studioRecordStream=null;mediaRecorder=null;status.textContent='ไม่สามารถอัดเสียงได้ กรุณาตรวจสอบสิทธิ์ไมโครโฟนและเบราว์เซอร์';studioSetControls();}}
     }
-    function stopSelfRecord() { if (mediaRecorder && mediaRecorder.state !== 'inactive') { mediaRecorder.stop(); document.getElementById('rec-start').disabled = false; document.getElementById('rec-stop').disabled = true; document.getElementById('rec-stop').className = "px-4 py-2 rounded-xl bg-slate-300 text-slate-600 text-xs font-semibold"; } }
+    function stopSelfRecord(){if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();document.getElementById('rec-stop').disabled=true;}}
+    window.addEventListener('pagehide',studioLeave);
 
     function switchUnit(u) {
-      currentUnit = lessons[u] ? u : "3.1"; renderUnitTabs();
+      studioLeave(); currentUnit = lessons[u] ? u : "3.1"; renderUnitTabs();
       document.getElementById('result-box').classList.add('hidden'); document.getElementById('save-msg').innerText = '';
       const l = lessons[currentUnit], st = getUnitStatusBadge(currentUnit), as = getAudioState(currentUnit);
-      document.getElementById('banner-img').src = l.banner; document.getElementById('banner-badge').innerText = l.badge; document.getElementById('banner-unit-status').innerText = st.text; document.getElementById('banner-title').innerText = `Unit ${currentUnit}: ${l.title}`; document.getElementById('banner-desc').innerText = l.desc;
-      let vHtml = `<div id="vocab-audio-hint"></div><div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-900 leading-relaxed">${l.tip}</div><div class="p-4 rounded-2xl bg-teal-50 border border-teal-200 space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-bold text-teal-900">📖 บทอ่าน: ${l.readingTitle}</h3><div class="flex gap-1.5"><button id="reading-play-btn" onclick="playReadingAudio()" class="px-3 py-1 rounded-full ${as.reading?'bg-emerald-600 hover:bg-emerald-700':'bg-teal-600 hover:bg-teal-700'} text-white text-[11px] font-semibold transition">${as.reading?'✅ ฟังแล้ว (ฟังซ้ำ)':'🔊 ฟังทั้งเรื่อง'}</button><button onclick="toggleThaiTranslation()" class="px-3 py-1 rounded-full bg-white border border-teal-200 text-teal-800 text-[11px] font-semibold">แปลไทย</button></div></div><p class="text-sm text-slate-800 leading-relaxed">${l.readingEn}</p><div id="reading-th-box" class="hidden p-3 rounded-xl bg-white/80 text-xs text-slate-600 leading-relaxed border border-teal-100">${l.readingTh}</div></div><div><h3 class="text-sm font-bold text-slate-700 mb-3">🔊 กดที่การ์ดเพื่อฟังเสียงคำศัพท์ (Key Vocabulary)</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">`;
-      l.vocab.forEach((v, i) => { const d = as.vocab.has(i); vHtml += `<div id="vcard-${currentUnit}-${i}" onclick="playVocabCard(${i})" class="vocab-card cursor-pointer p-3.5 rounded-2xl ${d?'border-2 border-emerald-400 bg-emerald-50/70':'border border-teal-100 bg-teal-50/50'} flex items-start gap-3"><div class="text-3xl leading-none bg-white p-2 rounded-xl shadow-sm">${v.icon}</div><div class="flex-1 min-w-0"><div class="flex items-center justify-between gap-1"><span class="font-bold text-teal-900 text-base">${v.word}</span><span id="vpill-${currentUnit}-${i}" class="text-[11px] ${d?'font-bold text-emerald-700 bg-emerald-100 border-emerald-300':'text-teal-600 bg-white border-teal-100'} px-2 py-0.5 rounded-full border">${d?'✅ ฟังแล้ว':'🔊 ฟัง'}</span></div><div class="text-xs font-medium text-teal-700 mb-1">${v.th}</div><div class="text-[11px] text-slate-500 leading-snug">${v.ex}</div></div></div>`; });
-      document.getElementById('sub-content-vocab').innerHTML = vHtml + `</div></div><button onclick="switchSubTab('listen')" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow transition">🎧 ไปฝึกฟังเสียงแล้วกดคำศัพท์ →</button>`;
+      document.getElementById('banner-img').hidden = false; document.getElementById('banner-img').src = l.banner; document.getElementById('banner-badge').innerText = l.badge; document.getElementById('banner-unit-status').innerText = st.text; document.getElementById('banner-title').innerText = `Unit ${currentUnit}: ${l.title}`; document.getElementById('banner-desc').innerText = l.desc;
+      let vHtml = `<header class="vr-guide"><div><div class="vr-kicker">IN-FLIGHT LEARNING GUIDE · UNIT ${currentUnit}</div><h3>Vocabulary & Reading</h3><p>เปิดคู่มือการเดินทาง · อ่านและฟังคำศัพท์</p></div><svg viewBox="0 0 148 102" aria-hidden="true" class="vr-art"><g stroke="#31596b" stroke-width="1.8" stroke-linejoin="round"><path d="M18 21q28-8 55 5 27-13 55-5v64q-28-8-55 4-27-12-55-4Z" fill="#d9e9e5"/><path d="M22 15q26-6 51 8 25-14 51-8v64q-26-6-51 8-25-14-51-8Z" fill="#fff8e6"/><path d="M73 23v64" fill="none"/><path d="M32 32q18-3 33 5m-33 7q18-3 33 5m-33 7q18-3 33 5m16-15q17-8 33-5m-33 17q17-8 33-5m-33 17q17-8 33-5" stroke="#90aaa9" fill="none"/><path d="M91 19v20l6-5 7 3V15Z" fill="#e5c58c"/><circle cx="28" cy="17" r="9" fill="#e6c68d"/><path d="M28 12v10m-5-5h10" stroke="#fff8e6"/><path d="m119 61 12-14 6 5-12 14-8 3Z" fill="#91b5ad"/></g></svg></header><div class="vr-progress" id="vr-progress"><div class="vr-progress-top"><span>Audio checklist</span><span id="vr-progress-count"></span></div><div class="vr-meter" role="progressbar" id="vr-meter" aria-label="ความคืบหน้าการกดฟังเสียง" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="vr-progress-fill" style="width:0%"></span></div><div id="vocab-audio-hint" role="status" aria-live="polite"></div></div><div class="vr-tip"><div class="vr-kicker">CAPTAIN'S LEARNING TIP</div>${l.tip}</div><article class="vr-reading"><header class="vr-reading-head"><div><div class="vr-kicker">01 · IN-FLIGHT READING</div><h3>${l.readingTitle}</h3></div><span class="vr-count">READ</span></header><div class="vr-reading-body"><div class="vr-passage" lang="en">${l.readingEn}</div><div class="vr-tools"><button type="button" id="reading-play-btn" onclick="playReadingAudio()" class="vr-tool" data-done="${as.reading}">${as.reading?'✓ ฟังแล้ว · ฟังซ้ำ':'🔊 Listen to the story · ฟังบทอ่าน'}</button><button type="button" id="vr-translate-btn" onclick="toggleThaiTranslation()" class="vr-tool" aria-expanded="false" aria-controls="reading-th-box">แปลไทย · Translation</button></div><div id="reading-th-box" class="hidden vr-translation"><strong>คำแปลภาษาไทย</strong>${l.readingTh}</div></div></article><section><div class="vr-section-head"><div><div class="vr-kicker">02 · POCKET WORD GUIDE</div><h3>Key Vocabulary</h3><p>แตะการ์ดเพื่อฟังเสียงและทบทวนคำศัพท์</p></div><span class="vr-count">${l.vocab.length} WORDS</span></div><div class="vr-grid">`;
+      l.vocab.forEach((v,i)=>{const d=as.vocab.has(i);vHtml+=`<button type="button" id="vcard-${currentUnit}-${i}" onclick="playVocabCard(${i})" class="vr-card vocab-card" data-done="${d}"><span class="vr-icon" aria-hidden="true"><span class="vr-card-num">${String(i+1).padStart(2,'0')}</span>${v.icon}</span><span><span class="vr-word" lang="en">${v.word}</span><span class="vr-meaning">${v.th}</span><span class="vr-example" lang="en">${v.ex}</span><span id="vpill-${currentUnit}-${i}" class="vr-pill">${d?'✓ ฟังแล้ว':'🔊 Listen · ฟัง'}</span></span></button>`;});
+      document.getElementById('sub-content-vocab').innerHTML=vHtml+`</div></section><div class="vr-next"><div><strong>Next stop: Listening Station</strong><p>ไปฝึกฟังและเลือกคำศัพท์ที่ได้ยิน</p></div><button type="button" onclick="switchSubTab('listen')">Continue to Listening →</button></div>`;
       updateVocabHintBanner();
 
-      let qHtml = `<div class="flex flex-wrap items-center justify-between gap-2 mb-1"><span class="text-xs text-slate-500">🚫 ปิดการก็อปปี้ข้อความและคลิกขวาในหน้านี้</span><span id="cheat-counter-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">🛡️ ระบบกันสลับแท็บทำงานอยู่ (0 ครั้ง)</span></div><div class="p-4 sm:p-5 rounded-2xl bg-amber-100 border-2 border-amber-400 text-amber-950 shadow-sm flex items-center gap-3"><div class="text-3xl sm:text-4xl">📚</div><div class="text-base sm:text-lg font-bold leading-snug">${l.bookPageNotice}</div></div><div class="space-y-4">`;
-      l.questions.forEach((it, i) => { qHtml += `<div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80"><div class="font-semibold text-sm text-slate-800 mb-2.5">${it.q}</div><div class="space-y-2">`; it.opts.forEach((o, oi) => { qHtml += `<label class="opt-card flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-white text-sm cursor-pointer transition"><input type="radio" name="q${i}" value="${oi}" class="accent-teal-600 w-4 h-4"><span>${o}</span></label>`; }); qHtml += `</div></div>`; });
-      document.getElementById('sub-content-quiz').innerHTML = qHtml + `</div><button onclick="checkAnswers()" class="w-full mt-2 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow-md transition">ตรวจคำตอบ</button>`;
+      renderFlightQuiz(l);
       switchSubTab('vocab');
     }
-    function checkAnswers() {
-      const l = lessons[currentUnit]; let sc = 0; l.questions.forEach((it, i) => { const p = document.querySelector(`input[name="q${i}"]:checked`); if (p && Number(p.value) === it.ans) sc++; });
-      lastScoreStr = `${sc}/${l.questions.length}`; document.getElementById('score-text').innerText = `ได้คะแนน ${lastScoreStr} (Unit ${currentUnit}: ${l.title})`;
-      const cs = document.getElementById('cheat-status-text');
-      if (tabSwitchCount > 0) { cs.className = "text-xs font-semibold text-rose-600"; cs.innerText = `⚠️ พบการสลับแท็บ/ออกนอกจอ ${tabSwitchCount} ครั้ง (จะถูกบันทึกส่งให้คุณครูด้วย)`; }
-      else { cs.className = "text-xs font-semibold text-emerald-700"; cs.innerText = `✅ ปกติ ไม่มีการออกนอกหน้าจอระหว่างทำแบบทดสอบ`; }
-      document.getElementById('result-box').classList.remove('hidden'); document.getElementById('save-msg').innerText = ''; document.getElementById('result-box').scrollIntoView({ behavior: 'smooth' });
+    let quizRenderId=0, quizPending=false, quizSaved=false;
+    function quizUpdateMonitor(){const c=document.getElementById('cheat-counter-badge');if(!c)return;c.dataset.state=tabSwitchCount?'warning':'normal';c.textContent=quizSaved?'ส่งคำตอบเรียบร้อยแล้ว':`ออกนอกหน้าจอ ${tabSwitchCount} ครั้ง`;}
+    function renderFlightQuiz(l){++quizRenderId;quizSaved=isUnitCompleted(currentUnit);tabSwitchCount=0;lastScoreStr='';
+      if(quizSaved){renderRecordedQuiz();return;}
+      let html=`<header class="fq-hero"><div><div class="fq-kicker">FINAL MISSION · UNIT ${currentUnit}</div><h3>Flight Challenge</h3><p>Ready for your final mission? · ทบทวนความรู้ก่อนถึงจุดหมาย</p></div><svg class="fq-art" viewBox="0 0 160 112" aria-hidden="true"><g stroke="#b6d0bd" stroke-width="1.8" fill="none"><path d="M8 88Q36 13 90 41t62-21" stroke-dasharray="4 5"/><circle cx="8" cy="88" r="4" fill="#f1d7a4"/><circle cx="152" cy="20" r="4" fill="#f1d7a4"/></g><g stroke="#31596b" stroke-width="2" stroke-linejoin="round"><rect x="44" y="12" width="72" height="93" rx="9" fill="#fff6df" transform="rotate(8 80 58)"/><rect x="65" y="10" width="32" height="13" rx="5" fill="#aac8bd"/><path d="m58 40 5 5 8-10m-13 23 5 5 8-10m-13 23 5 5 8-10" stroke="#4e8679" fill="none" stroke-width="3"/><path d="M78 40h22m-22 18h22m-22 18h15" stroke="#8ca7a9" stroke-width="3"/><circle cx="121" cy="86" r="22" fill="#e7c78f"/><path d="m109 85 9 2 6-13 4 1-2 13 10 5-1 3-11-2-6 6-3-1 2-7-9-4Z" fill="#31596b" stroke="none"/></g></svg></header><div class="fq-dashboard"><div><strong>Mission progress</strong><span class="fq-label">จำนวนข้อที่เลือกคำตอบแล้ว</span><div id="fq-meter" class="fq-meter" role="progressbar" aria-label="จำนวนข้อที่ตอบแล้ว" aria-valuemin="0" aria-valuemax="${l.questions.length}" aria-valuenow="0"><span id="fq-fill"></span></div></div><div class="fq-number" id="fq-count" aria-live="polite">0 / ${l.questions.length}</div><div class="fq-palette" aria-label="เลือกไปยังข้อคำถาม">${l.questions.map((_,i)=>`<button type="button" data-answered="false" id="fq-nav-${i}" aria-label="ไปยังข้อ ${i+1} ยังไม่ตอบ" onclick="document.getElementById('fq-question-${i}').scrollIntoView({behavior:'smooth',block:'start'})">${String(i+1).padStart(2,'0')}</button>`).join('')}</div></div><div class="fq-book"><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="#8c7449" stroke-width="1.6" stroke-linejoin="round"><path d="M4 9q10-4 18 1 8-5 18-1v26q-10-4-18 1-8-5-18-1Z" fill="#fffaf0"/><path d="M22 10v26M8 15q6-2 10 1m-10 5q6-2 10 1m8-6q5-3 10-1m-10 7q5-3 10-1"/></svg><div><strong>FLIGHT INSTRUCTIONS · หนังสือเรียน</strong>${l.bookPageNotice}</div></div><div class="fq-monitor"><span>ระบบติดตามการออกนอกหน้าจอ · ปิดการคัดลอกในแบบทดสอบ</span><span id="cheat-counter-badge" role="status"></span></div><div id="fq-notice" class="fq-notice" role="status" aria-live="polite"></div><div class="fq-questions">`;
+      l.questions.forEach((it,i)=>{html+=`<section class="fq-question" id="fq-question-${i}" data-answered="false" aria-labelledby="fq-prompt-${i}"><div class="fq-question-top"><span class="fq-index"><b>${String(i+1).padStart(2,'0')}</b> QUESTION</span><span class="fq-status" id="fq-status-${i}">ยังไม่ตอบ</span></div><h4 class="fq-prompt" id="fq-prompt-${i}">${it.q}</h4><div class="fq-choices" role="radiogroup" aria-labelledby="fq-prompt-${i}">${it.opts.map((o,oi)=>`<label class="fq-choice"><input type="radio" name="q${i}" value="${oi}"><span class="fq-letter" aria-hidden="true">${String.fromCharCode(65+oi)}</span><span class="fq-choice-text">${o}</span></label>`).join('')}</div></section>`;});
+      html+=`</div><div class="fq-final"><div><strong>Ready for arrival?</strong><p id="fq-final-note">ตรวจคำตอบก่อนส่งผลการเรียน ข้อที่เว้นว่างจะนับเป็น 0 คะแนน</p></div><button type="button" class="fq-submit" id="fq-check" onclick="checkAnswers()">Check answers · ตรวจคำตอบ →</button></div>`;
+      const root=document.getElementById('sub-content-quiz');root.innerHTML=html;root.onchange=()=>{if(isUnitCompleted(currentUnit))return;quizSaved=false;lastScoreStr='';document.getElementById('result-box').classList.add('hidden');document.getElementById('save-msg').textContent='';if(!document.getElementById('sub-content-quiz').classList.contains('hidden'))isQuizActive=true;quizUpdateMonitor();quizUpdateCount();};quizUpdateMonitor();quizUpdateCount();}
+    function quizUpdateCount(){const l=lessons[currentUnit],root=document.getElementById('sub-content-quiz');let count=0;l.questions.forEach((_,i)=>{const answered=!!root.querySelector(`input[name="q${i}"]:checked`);if(answered)count++;document.getElementById('fq-question-'+i).dataset.answered=String(answered);const n=document.getElementById('fq-nav-'+i);n.dataset.answered=String(answered);n.setAttribute('aria-label',`ไปยังข้อ ${i+1} ${answered?'ตอบแล้ว':'ยังไม่ตอบ'}`);document.getElementById('fq-status-'+i).textContent=answered?'✓ ตอบแล้ว':'ยังไม่ตอบ';});document.getElementById('fq-count').textContent=`${count} / ${l.questions.length}`;document.getElementById('fq-meter').setAttribute('aria-valuenow',String(count));document.getElementById('fq-fill').style.width=(l.questions.length?count/l.questions.length*100:0)+'%';document.getElementById('fq-final-note').textContent=count===l.questions.length?'ตอบครบแล้ว · ตรวจคำตอบก่อนส่งผลการเรียน':`เหลือ ${l.questions.length-count} ข้อที่ยังไม่ตอบ · ข้อที่เว้นว่างนับเป็น 0 คะแนน`;}
+    // V8.1: use the server-confirmed Learning_Progress entry as source of truth.
+    function renderRecordedQuiz(){
+      quizSaved=true;isQuizActive=false;lastScoreStr='';
+      const root=document.getElementById('sub-content-quiz');root.onchange=null;
+      root.innerHTML=`<header class="fq-hero"><div><div class="fq-kicker">FINAL MISSION · UNIT ${currentUnit}</div><h3>Flight Challenge</h3><p>Mission recorded · บันทึกผลการเรียนแล้ว</p></div><svg class="fq-art" viewBox="0 0 120 100" aria-hidden="true"><circle cx="60" cy="50" r="40" fill="#e4eee5" stroke="#a9c5b6" stroke-width="3" stroke-dasharray="4 4"/><path d="m40 51 14 14 27-32" stroke="#527f70" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></header><div class="fq-recorded"><div><strong>✓ Mission completed</strong><p>บทเรียนนี้มีผลการเรียนที่บันทึกไว้แล้ว ไม่ต้องทำแบบทดสอบซ้ำ สามารถกลับไปทบทวนกิจกรรมอื่นได้</p></div><button type="button" onclick="showRecordedPassport(true)">View Passport Stamp ↓</button></div>`;
     }
-    async function submitProgress() {
-      if (!currentStudent) return;
-      const btn = document.getElementById('save-btn'); btn.disabled = true; btn.innerText = 'กำลังบันทึก...';
-      const lid = lessons[currentUnit].id;
-      const lObj = lessons[currentUnit];
-      const readTxt = isVocabReadDone(currentUnit) ? "อ่านครบ" : "ยังไม่ครบ";
-      const listenBest = listenBestScores[currentUnit] || 0;
-      const listenTxt = `ฟัง ${listenBest}/${lObj.vocab.length}`;
-      const speakTxt = `พูดเฉลี่ย ${getSpeakAveragePct(currentUnit)}%`;
-      const antiCheatTxt = tabSwitchCount > 0 ? `ออกนอกจอ ${tabSwitchCount} ครั้ง` : `ปกติ`;
-      const log = `${readTxt} | ${listenTxt} | ${speakTxt} | ควิซ ${lastScoreStr} | ${antiCheatTxt}`;
-      try {
-        const qs = new URLSearchParams({
-          action: 'saveProgress',
-          studentId: currentStudent.id,
-          studentName: currentStudent.name,
-          className: currentStudent.className,
-          lessonId: lid,
-          scoreText: log
-        }).toString();
-        const response = await fetch(`${API_URL}?${qs}`);
-        const res = await response.json();
-        btn.disabled = false; btn.innerText = 'STAMP & บันทึกผลการเรียนลง Plab-port';
-        document.getElementById('save-msg').innerText = res.message;
-
-        if (res.ok) {
-          isQuizActive = false;
-          const c = document.getElementById('cheat-counter-badge');
-          if (c) {
-            c.innerText = `✅ ส่งคำตอบเรียบร้อยแล้ว`;
-            c.className = "text-xs font-semibold px-3 py-1 rounded-full bg-teal-100 text-teal-700 border border-teal-200";
-          }
-
-          studentProgress[lid] = "Completed (" + log + ")";
-          updateStudentUI();
-          document.getElementById('banner-unit-status').innerText = getUnitStatusBadge(currentUnit).text;
-
-          const curIdx = UNIT_META.findIndex(u => u.key === currentUnit);
-          const nextUnit = (curIdx >= 0 && curIdx < UNIT_META.length - 1) ? UNIT_META[curIdx + 1] : null;
-          let navHtml = `<div class="pt-3 flex flex-wrap justify-center gap-2">`;
-          if (nextUnit) {
-            navHtml += `<button onclick="openModule('${nextUnit.mod}'); switchUnit('${nextUnit.key}');" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow transition">ไปบทถัดไป: ${nextUnit.label} →</button>`;
-          }
-          navHtml += `<button onclick="showView('modules')" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">🏠 กลับหน้าเลือก Module</button></div>`;
-          document.getElementById('save-msg').innerHTML += navHtml;
-        }
-      } catch (err) {
-        btn.disabled = false; btn.innerText = 'STAMP & บันทึกผลการเรียนลง Plab-port';
-        document.getElementById('save-msg').innerText = 'บันทึกไม่สำเร็จ: ' + err.message;
-      }
+    function recordedMetrics(value){
+      const raw=String(value??'');
+      const fraction=(re)=>{const m=raw.match(re);if(!m)return null;const a=Number(m[1]),b=Number(m[2]);return b>0&&a>=0&&a<=b?{text:a+'/'+b,pct:Math.round(a/b*100)}:null;};
+      const quiz=fraction(/ควิซ\s*(\d+)\s*\/\s*(\d+)/u)||fraction(/^Completed\s*\(\s*(\d+)\s*\/\s*(\d+)\s*\)$/i);
+      const listen=fraction(/ฟัง\s*(\d+)\s*\/\s*(\d+)/u);
+      const speak=raw.match(/พูดเฉลี่ย\s*(\d+(?:\.\d+)?)\s*%/u);
+      const monitor=raw.match(/ออกนอกจอ\s*(\d+)\s*ครั้ง/u);
+      return {quiz,listen,speak:speak&&Number(speak[1])<=100?speak[1]+'%':null,reading:/ยังไม่ครบ/u.test(raw)?'ยังไม่ครบ':/อ่านครบ/u.test(raw)?'ครบแล้ว':null,monitor:monitor?monitor[1]:(/\|\s*ปกติ\s*\)$/u.test(raw)?'0':null)};
     }
+    function showRecordedPassport(scroll=false){
+      if(!currentStudent||!isUnitCompleted(currentUnit))return;
+      const l=lessons[currentUnit],m=recordedMetrics(studentProgress[l.id]);
+      quizSaved=true;isQuizActive=false;lastScoreStr='';
+      if(!document.querySelector('#sub-content-quiz .fq-recorded'))renderRecordedQuiz();
+      psSet('ps-unit',`Unit ${currentUnit}: ${l.title}`);psSet('ps-passenger',currentStudent.name+' · '+currentStudent.className);
+      psSet('ps-score',m.quiz?m.quiz.text:'—');psSet('score-text',m.quiz?'คะแนนจากบันทึกเดิม':'มีผลการเรียนบันทึกแล้ว แต่ไม่พบรายละเอียดคะแนนในรูปแบบเดิม');
+      psSet('ps-percent',m.quiz?m.quiz.pct+'%':'—');document.getElementById('ps-ring').style.setProperty('--pct',m.quiz?m.quiz.pct+'%':'0%');
+      psSet('ps-reading',m.reading||'—');psSet('ps-reading-note','สถานะ ณ เวลาบันทึก');
+      psSet('ps-listening',m.listen?m.listen.text:'—');psSet('ps-listening-note','คะแนนที่บันทึกไว้');
+      psSet('ps-speaking',m.speak||'—');psSet('ps-speaking-note','คะแนนที่บันทึกไว้');
+      psSet('ps-quiz',m.quiz?m.quiz.text:'—');psSet('ps-answered','ไม่ได้เก็บจำนวนข้อที่ตอบไว้');
+      psSet('cheat-status-text',m.monitor===null?'ไม่มีรายละเอียดการออกนอกหน้าจอในบันทึกเดิม':'ออกนอกหน้าจอ '+m.monitor+' ครั้ง · เป็นบันทึกเหตุการณ์ ไม่ใช่ข้อสรุปการทุจริต');
+      psState('saved','แสดงผลจากบันทึกเดิม · ไม่ต้องส่งซ้ำ');psSet('ps-state-desc','บทเรียนนี้บันทึกผลการเรียนแล้ว สามารถทบทวนเนื้อหาหรือเดินทางต่อได้');
+      const root=document.getElementById('result-box');root.classList.remove('hidden');if(scroll)root.scrollIntoView({behavior:'smooth'});
+    }
+    function psSet(id,text){document.getElementById(id).textContent=text;}
+    function psSummary(){const l=lessons[currentUnit], a=getAudioState(currentUnit), total=l.questions.length;const score=Number(lastScoreStr.split('/')[0])||0;const pct=total?Math.round(score/total*100):0;const attempted=(l.speaking||[]).filter((_,i)=>(speakAttempts[currentUnit+'_'+i]||0)>0).length;const answered=l.questions.filter((_,i)=>document.querySelector(`#sub-content-quiz input[name="q${i}"]:checked`)).length;
+      psSet('ps-unit',`Unit ${currentUnit}: ${l.title}`);psSet('ps-passenger',currentStudent.name+' · '+currentStudent.className);psSet('ps-score',lastScoreStr);psSet('score-text','คะแนนแบบทดสอบรอบนี้');psSet('ps-percent',pct+'%');document.getElementById('ps-ring').style.setProperty('--pct',pct+'%');psSet('ps-reading',(a.vocab.size+(a.reading?1:0))+' / '+(l.vocab.length+1));psSet('ps-reading-note','รายการที่กดฟังเสียง');psSet('ps-listening',Object.prototype.hasOwnProperty.call(listenBestScores,currentUnit)?listenBestScores[currentUnit]+' / '+l.vocab.length:'—');psSet('ps-listening-note','คะแนนดีที่สุด · ฝึกฟัง');psSet('ps-speaking',attempted?getSpeakAveragePct(currentUnit)+'%':'—');psSet('ps-speaking-note','ฝึกแล้ว '+attempted+' / '+(l.speaking||[]).length+' ประโยค');psSet('ps-quiz',lastScoreStr);psSet('ps-answered','ตอบแล้ว '+answered+' / '+total+' ข้อ');psSet('cheat-status-text','ออกนอกหน้าจอ '+tabSwitchCount+' ครั้ง · เป็นบันทึกเหตุการณ์ ไม่ใช่ข้อสรุปการทุจริต');}
+    function psState(state,message=''){const root=document.getElementById('result-box'),btn=document.getElementById('save-btn'),nav=document.getElementById('ps-nav');root.dataset.state=state;nav.hidden=state!=='saved';btn.hidden=state==='saved';btn.disabled=state==='saving'||state==='saved';psSet('save-msg',message);psSet('ps-stamp-word',state==='saved'?'RECORDED':'PENDING');psSet('ps-state-title',state==='saved'?'Destination Reached!':state==='saving'?'Stamping your passport…':state==='error'?'Stamp not confirmed':'Ready to stamp?');psSet('ps-state-desc',state==='saved'?'บันทึกผลการเรียนรอบนี้แล้ว สามารถเดินทางต่อได้':state==='saving'?'กำลังรอการยืนยันจากระบบ':state==='error'?'โปรดตรวจสอบความคืบหน้าก่อนกดบันทึกซ้ำ':'ตรวจสอบผลการเรียนก่อนบันทึก ตราประทับจะยืนยันเมื่อบันทึกสำเร็จ');psSet('ps-state-label',state==='saved'?'✓ บันทึกสำเร็จ':state==='saving'?'กำลังบันทึก':state==='error'?'ยังไม่ยืนยันการบันทึก':'รอบันทึกผลการเรียน');btn.textContent=state==='saving'?'กำลังบันทึก…':'STAMP & บันทึกผลการเรียน';if(state==='saved'){const i=UNIT_META.findIndex(u=>u.key===currentUnit),next=UNIT_META[i+1],n=document.getElementById('ps-next');n.hidden=!next;if(next){n.textContent='Next: '+next.label+' →';n.onclick=()=>{openModule(next.mod);switchUnit(next.key);};}}}
+    function checkAnswers(){if(!currentStudent)return;if(isUnitCompleted(currentUnit)){showRecordedPassport();return;}if(quizPending)return;const l=lessons[currentUnit];let sc=0;l.questions.forEach((it,i)=>{const p=document.querySelector(`#sub-content-quiz input[name="q${i}"]:checked`);if(p&&Number(p.value)===it.ans)sc++;});lastScoreStr=sc+'/'+l.questions.length;psSummary();psState(quizSaved?'saved':'ready');document.getElementById('result-box').classList.remove('hidden');document.getElementById('result-box').scrollIntoView({behavior:'smooth'});}
+    async function submitProgress(){if(!currentStudent||!lastScoreStr||quizPending||quizSaved||isUnitCompleted(currentUnit))return;const savedStudent=currentStudent,savedUnit=currentUnit,savedRender=quizRenderId;const stillHere=()=>currentStudent===savedStudent&&currentUnit===savedUnit&&quizRenderId===savedRender;quizPending=true;const controls=Array.from(document.querySelectorAll('#sub-content-quiz input, #fq-check'));controls.forEach(el=>el.disabled=true);psSummary();psState('saving');const l=lessons[savedUnit],lid=l.id;const log=`${isVocabReadDone(savedUnit)?'อ่านครบ':'ยังไม่ครบ'} | ฟัง ${listenBestScores[savedUnit]||0}/${l.vocab.length} | พูดเฉลี่ย ${getSpeakAveragePct(savedUnit)}% | ควิซ ${lastScoreStr} | ${tabSwitchCount?'ออกนอกจอ '+tabSwitchCount+' ครั้ง':'ปกติ'}`;try{const qs=new URLSearchParams({action:'saveProgress',studentId:savedStudent.id,studentName:savedStudent.name,className:savedStudent.className,lessonId:lid,scoreText:log});const response=await fetch(`${API_URL}?${qs}`);if(!response.ok)throw Error('HTTP error');const res=await response.json();if(!res||res.ok!==true)throw Error('not confirmed');if(currentStudent===savedStudent){studentProgress[lid]='Completed ('+log+')';updateStudentUI();}if(currentStudent===savedStudent&&currentUnit===savedUnit){renderRecordedQuiz();if(!document.getElementById('view-lesson').classList.contains('hidden')&&!document.getElementById('sub-content-quiz').classList.contains('hidden'))showRecordedPassport();else document.getElementById('result-box').classList.add('hidden');}}catch(err){if(stillHere())psState('error','ยังยืนยันการบันทึกไม่ได้ กรุณาตรวจความคืบหน้าก่อนส่งซ้ำ');}finally{quizPending=false;controls.forEach(el=>el.disabled=false);}}
 
     window.onload = function() {
       currentUnit = lessons[INITIAL_UNIT] ? INITIAL_UNIT : "3.1";
